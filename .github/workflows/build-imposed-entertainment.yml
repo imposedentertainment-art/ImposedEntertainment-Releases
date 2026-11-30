@@ -1,0 +1,255 @@
+name: Build and publish Imposed Entertainment
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-imposed-entertainment.yml"
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Private Imposed Entertainment source branch or tag
+        required: true
+        default: feat/android-app-foundation
+        type: string
+      publish_release:
+        description: Publish this verified production APK (main only)
+        required: true
+        default: false
+        type: boolean
+      release_notes:
+        description: Notes shown in the in-app update prompt
+        required: false
+        default: "Imposed Entertainment Android update."
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: imposed-entertainment-release-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out public release repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check one-time setup
+        id: preflight
+        env:
+          SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
+          SIGNING_KEYSTORE_B64: ${{ secrets.IMPOSED_SIGNING_KEYSTORE_B64 }}
+          SOURCE_REF: ${{ inputs.source_ref || 'main' }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SOURCE_TOKEN" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+              echo "Scheduled check skipped: configure IMPOSED_SOURCE_TOKEN first."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::Configure IMPOSED_SOURCE_TOKEN as documented in BUILD-SETUP.md."
+            exit 1
+          fi
+          if [[ "$PUBLISH_RELEASE" == "true" && "$SOURCE_REF" != "main" ]]; then
+            echo "::error::Feature branches cannot publish production releases."
+            exit 1
+          fi
+          USE_PRODUCTION_SIGNING=false
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" || "$SOURCE_REF" == "main" || "$PUBLISH_RELEASE" == "true" ]]; then
+            if [[ -z "$SIGNING_KEYSTORE_B64" ]]; then
+              if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+                echo "Scheduled check skipped: configure signing secrets first."
+                echo "should_run=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo "::error::Configure IMPOSED_SIGNING_KEYSTORE_B64 before building main or publishing."
+              exit 1
+            fi
+            USE_PRODUCTION_SIGNING=true
+          fi
+          echo "use_production_signing=$USE_PRODUCTION_SIGNING" >> "$GITHUB_OUTPUT"
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check out private Imposed Entertainment source
+        if: ${{ steps.preflight.outputs.should_run == 'true' }}
+        uses: actions/checkout@v4
+        with:
+          repository: imposedentertainment-art/imposed-entertainment
+          ref: ${{ inputs.source_ref || 'main' }}
+          token: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
+          path: source
+          persist-credentials: false
+
+      - name: Check whether a production build is due
+        id: gate
+        if: ${{ steps.preflight.outputs.should_run == 'true' }}
+        working-directory: source/android
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          SOURCE_CODE="$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\)$/\1/p' app/build.gradle.kts | head -n 1)"
+          SOURCE_VERSION="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)"$/\1/p' app/build.gradle.kts | head -n 1)"
+          CURRENT_CODE="$(jq -r '.versionCode // 0' "$GITHUB_WORKSPACE/latest.json")"
+          CURRENT_VERSION="$(jq -r '.version // "0.0.0"' "$GITHUB_WORKSPACE/latest.json")"
+          SORTED_VERSION="$(printf '%s\n' "$CURRENT_VERSION" "$SOURCE_VERSION" | sort -V | tail -n 1)"
+          if [[ -n "$SOURCE_CODE" && -n "$SOURCE_VERSION" && "$SOURCE_VERSION" != "$CURRENT_VERSION" && "$SORTED_VERSION" == "$SOURCE_VERSION" ]] && (( SOURCE_CODE > CURRENT_CODE )); then
+            echo "New source release detected: $SOURCE_VERSION ($SOURCE_CODE)."
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No newer version is ready. Current published release: $CURRENT_VERSION ($CURRENT_CODE)."
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Java 21
+        if: ${{ steps.gate.outputs.should_build == 'true' }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        if: ${{ steps.gate.outputs.should_build == 'true' }}
+        uses: android-actions/setup-android@v4
+
+      - name: Set up Gradle
+        if: ${{ steps.gate.outputs.should_build == 'true' }}
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.2"
+
+      - name: Install Android SDK components
+        if: ${{ steps.gate.outputs.should_build == 'true' }}
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-37" "build-tools;36.1.0"
+
+      - name: Restore production signing key
+        if: ${{ steps.gate.outputs.should_build == 'true' && steps.preflight.outputs.use_production_signing == 'true' }}
+        env:
+          KEYSTORE_B64: ${{ secrets.IMPOSED_SIGNING_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          STORE="$RUNNER_TEMP/imposed-entertainment-release.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$STORE"
+          test -s "$STORE"
+          chmod 600 "$STORE"
+          echo "ANDROID_KEYSTORE_PATH=$STORE" >> "$GITHUB_ENV"
+
+      - name: Run tests and build APK
+        if: ${{ steps.gate.outputs.should_build == 'true' }}
+        id: build
+        working-directory: source/android
+        env:
+          USE_PRODUCTION_SIGNING: ${{ steps.preflight.outputs.use_production_signing }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.IMPOSED_SIGNING_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.IMPOSED_SIGNING_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.IMPOSED_SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --max-workers=2 :app:testDebugUnitTest
+          if [[ "$USE_PRODUCTION_SIGNING" == "true" ]]; then
+            test -n "$ANDROID_KEYSTORE_PASSWORD"
+            test -n "$ANDROID_KEY_ALIAS"
+            test -n "$ANDROID_KEY_PASSWORD"
+            gradle --no-daemon --max-workers=2 :app:assembleRelease
+            echo "apk_relative=app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
+          else
+            gradle --no-daemon --max-workers=2 :app:assembleDebug
+            echo "apk_relative=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify APK identity, version, alignment and signature
+        if: ${{ steps.gate.outputs.should_build == 'true' }}
+        id: verify
+        working-directory: source/android
+        env:
+          EXPECT_PRODUCTION_CERT: ${{ steps.preflight.outputs.use_production_signing }}
+          APK_RELATIVE: ${{ steps.build.outputs.apk_relative }}
+        run: |
+          set -euo pipefail
+          APK="$PWD/$APK_RELATIVE"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/36.1.0/zipalign" -c -v 4 "$APK"
+          CERT_INFO="$("$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose --print-certs "$APK")"
+          CERT_SHA1="$(printf '%s\n' "$CERT_INFO" | sed -n 's/.*certificate SHA-1 digest: *//p' | head -n 1 | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')"
+          test -n "$CERT_SHA1"
+          if [[ "$EXPECT_PRODUCTION_CERT" == "true" ]]; then
+            echo "Production signing certificate SHA-1: $CERT_SHA1"
+          else
+            echo "Preview build uses a debug signing identity and cannot update a production installation."
+          fi
+          VERSION_CODE="$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\)$/\1/p' app/build.gradle.kts | head -n 1)"
+          VERSION="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)"$/\1/p' app/build.gradle.kts | head -n 1)"
+          test -n "$VERSION_CODE" && test -n "$VERSION"
+          BADGING="$("$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging "$APK")"
+          grep -F "package: name='com.imposedentertainment.app' versionCode='$VERSION_CODE' versionName='$VERSION'" <<< "$BADGING" >/dev/null
+          SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Upload verified APK artifact
+        if: ${{ steps.gate.outputs.should_build == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImposedEntertainment-${{ steps.verify.outputs.version }}-${{ steps.verify.outputs.version_code }}
+          path: ${{ steps.verify.outputs.apk }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish signed APK and update manifest
+        if: ${{ steps.gate.outputs.should_build == 'true' && (github.event_name == 'schedule' || inputs.publish_release) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.verify.outputs.version }}
+          VERSION_CODE: ${{ steps.verify.outputs.version_code }}
+          APK_SHA256: ${{ steps.verify.outputs.sha256 }}
+          APK_PATH: ${{ steps.verify.outputs.apk }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+          SOURCE_REF: ${{ inputs.source_ref || 'main' }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_REF" == "main" ]] || { echo "::error::Only private source main can publish."; exit 1; }
+          RELEASE_NOTES="${RELEASE_NOTES:-Imposed Entertainment $VERSION Android release.}"
+          CURRENT_CODE="$(jq -r '.versionCode // 0' latest.json)"
+          CURRENT_VERSION="$(jq -r '.version // "0.0.0"' latest.json)"
+          SORTED_VERSION="$(printf '%s\n' "$CURRENT_VERSION" "$VERSION" | sort -V | tail -n 1)"
+          if (( VERSION_CODE <= CURRENT_CODE )) || [[ "$VERSION" == "$CURRENT_VERSION" || "$SORTED_VERSION" != "$VERSION" ]]; then
+            echo "::error::Refusing to publish a non-newer version. Current: $CURRENT_VERSION ($CURRENT_CODE); candidate: $VERSION ($VERSION_CODE)."
+            exit 1
+          fi
+          TAG="v$VERSION"
+          ASSET="ImposedEntertainment-$VERSION.apk"
+          cp "$APK_PATH" "$RUNNER_TEMP/$ASSET"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP/$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/$ASSET" --repo "$GITHUB_REPOSITORY" --title "Imposed Entertainment $VERSION" --notes "$RELEASE_NOTES"
+          fi
+          DOWNLOAD_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
+          curl --fail --location --retry 3 --retry-delay 2 --output "$RUNNER_TEMP/verified-release.apk" "$DOWNLOAD_URL"
+          REMOTE_SHA="$(sha256sum "$RUNNER_TEMP/verified-release.apk" | awk '{print $1}')"
+          [[ "$REMOTE_SHA" == "$APK_SHA256" ]] || { echo "::error::Published APK checksum mismatch; latest.json was not updated."; exit 1; }
+          jq -n --arg version "$VERSION" --argjson versionCode "$VERSION_CODE" \
+            --arg minimumVersion "1.0.0" --arg downloadUrl "$DOWNLOAD_URL" \
+            --arg sha256 "$APK_SHA256" --arg releaseNotes "$RELEASE_NOTES" \
+            '{version:$version,versionCode:$versionCode,minimumVersion:$minimumVersion,downloadUrl:$downloadUrl,sha256:$sha256,releaseNotes:$releaseNotes}' > latest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          git commit -m "Publish Imposed Entertainment $VERSION update manifest"
+          git push origin HEAD:main
