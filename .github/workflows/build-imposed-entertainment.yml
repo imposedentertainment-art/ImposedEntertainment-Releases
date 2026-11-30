@@ -140,7 +140,12 @@ jobs:
         if: ${{ steps.gate.outputs.should_build == 'true' }}
         run: |
           yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-37.0" "build-tools;36.1.0"
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+          # API 37 is published under android-37.0; provide the canonical folder name expected by some AGP tooling.
+          if [[ -d "$ANDROID_HOME/platforms/android-37.0" && ! -e "$ANDROID_HOME/platforms/android-37" ]]; then
+            ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
+          test -f "$ANDROID_HOME/platforms/android-37/android.jar"
 
       - name: Restore production signing key
         if: ${{ steps.gate.outputs.should_build == 'true' && steps.preflight.outputs.use_production_signing == 'true' }}
@@ -188,8 +193,8 @@ jobs:
           set -euo pipefail
           APK="$PWD/$APK_RELATIVE"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/36.1.0/zipalign" -c -v 4 "$APK"
-          CERT_INFO="$("$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose --print-certs "$APK")"
+          "$ANDROID_HOME/build-tools/37.0.0/zipalign" -c -v 4 "$APK"
+          CERT_INFO="$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK")"
           CERT_SHA1="$(printf '%s\n' "$CERT_INFO" | sed -n 's/.*certificate SHA-1 digest: *//p' | head -n 1 | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')"
           test -n "$CERT_SHA1"
           if [[ "$EXPECT_PRODUCTION_CERT" == "true" ]]; then
@@ -200,7 +205,7 @@ jobs:
           VERSION_CODE="$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\)$/\1/p' app/build.gradle.kts | head -n 1)"
           VERSION="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)"$/\1/p' app/build.gradle.kts | head -n 1)"
           test -n "$VERSION_CODE" && test -n "$VERSION"
-          BADGING="$("$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging "$APK")"
+          BADGING="$("$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK")"
           EXPECTED_PACKAGE="com.imposedentertainment.app"
           if [[ "$EXPECT_PRODUCTION_CERT" != "true" ]]; then
             EXPECTED_PACKAGE="com.imposedentertainment.app.preview"
