@@ -157,6 +157,23 @@ jobs:
           chmod 600 "$STORE"
           echo "ANDROID_KEYSTORE_PATH=$STORE" >> "$GITHUB_ENV"
 
+      - name: Validate persistent Android signing credentials
+        if: ${{ steps.gate.outputs.should_build == 'true' && steps.preflight.outputs.use_production_signing == 'true' }}
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.IMPOSED_SIGNING_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.IMPOSED_SIGNING_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.IMPOSED_SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -s "$ANDROID_KEYSTORE_PATH"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+          keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          keytool -certreq -keystore "$ANDROID_KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" -keypass:env ANDROID_KEY_PASSWORD -file "$RUNNER_TEMP/imposed-signing-check.csr" >/dev/null
+          rm -f "$RUNNER_TEMP/imposed-signing-check.csr"
+          echo "Persistent signing keystore, alias and both passwords validated."
+
       - name: Run tests and build APK
         if: ${{ steps.gate.outputs.should_build == 'true' }}
         id: build
