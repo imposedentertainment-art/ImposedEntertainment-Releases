@@ -76,15 +76,20 @@ jobs:
           echo "use_production_signing=$USE_PRODUCTION_SIGNING" >> "$GITHUB_OUTPUT"
           echo "should_run=true" >> "$GITHUB_OUTPUT"
 
-      - name: Check out private Imposed Entertainment source
+      - name: Download private Imposed Entertainment source archive
         if: ${{ steps.preflight.outputs.should_run == 'true' }}
-        uses: actions/checkout@v4
-        with:
-          repository: imposedentertainment-art/imposed-entertainment
-          ref: ${{ inputs.source_ref || 'main' }}
-          token: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
-          path: source
-          persist-credentials: false
+        env:
+          SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
+          SOURCE_REF: ${{ inputs.source_ref || 'main' }}
+        run: |
+          set -euo pipefail
+          mkdir -p source
+          curl --fail --silent --show-error --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $SOURCE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/imposedentertainment-art/imposed-entertainment/tarball/$SOURCE_REF" \
+            | tar -xz --strip-components=1 -C source
 
       - name: Check whether a production build is due
         id: gate
