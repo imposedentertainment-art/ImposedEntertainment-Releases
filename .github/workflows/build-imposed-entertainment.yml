@@ -33,10 +33,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Check out public release repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Download public release manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 \
+            https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/latest.json \
+            --output latest.json
+          jq -e '.version and .versionCode != null' latest.json >/dev/null
 
       - name: Check one-time setup
         id: preflight
@@ -253,8 +258,10 @@ jobs:
             --arg minimumVersion "1.0.0" --arg downloadUrl "$DOWNLOAD_URL" \
             --arg sha256 "$APK_SHA256" --arg releaseNotes "$RELEASE_NOTES" \
             '{version:$version,versionCode:$versionCode,minimumVersion:$minimumVersion,downloadUrl:$downloadUrl,sha256:$sha256,releaseNotes:$releaseNotes}' > latest.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add latest.json
-          git commit -m "Publish Imposed Entertainment $VERSION update manifest"
-          git push origin HEAD:main
+          MANIFEST_SHA="$(gh api "repos/$GITHUB_REPOSITORY/contents/latest.json" --jq '.sha')"
+          MANIFEST_CONTENT="$(base64 -w 0 latest.json)"
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/latest.json" \
+            -f message="Publish Imposed Entertainment $VERSION update manifest" \
+            -f content="$MANIFEST_CONTENT" \
+            -f sha="$MANIFEST_SHA" \
+            -f branch="main"
