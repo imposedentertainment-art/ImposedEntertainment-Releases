@@ -167,9 +167,9 @@ jobs:
         run: |
           set -euo pipefail
           test -s "$ANDROID_KEYSTORE_PATH"
-          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "::error::Signing store password secret is empty."; exit 1; }
-          test -n "$ANDROID_KEY_ALIAS" || { echo "::error::Signing alias secret is empty."; exit 1; }
-          test -n "$ANDROID_KEY_PASSWORD" || { echo "::error::Signing key password secret is empty."; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "::error::IMPOSED_SIGNING_STORE_PASSWORD is empty."; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "::error::IMPOSED_SIGNING_KEY_ALIAS is empty."; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "::error::IMPOSED_SIGNING_KEY_PASSWORD is empty."; exit 1; }
           cat > "$RUNNER_TEMP/VerifySigningKey.java" <<'JAVA'
           import java.io.FileInputStream;
           import java.security.KeyStore;
@@ -181,14 +181,31 @@ jobs:
               char[] store = System.getenv("ANDROID_KEYSTORE_PASSWORD").toCharArray();
               char[] keyPass = System.getenv("ANDROID_KEY_PASSWORD").toCharArray();
               String alias = System.getenv("ANDROID_KEY_ALIAS");
-              KeyStore ks = KeyStore.getInstance(KeyStore.getDefaultType());
-              try (FileInputStream in = new FileInputStream(System.getenv("ANDROID_KEYSTORE_PATH"))) {
-                ks.load(in, store);
+              KeyStore ks = null;
+              Exception last = null;
+              for (String type : new String[]{"PKCS12", "JKS"}) {
+                try {
+                  KeyStore candidate = KeyStore.getInstance(type);
+                  try (FileInputStream in = new FileInputStream(System.getenv("ANDROID_KEYSTORE_PATH"))) {
+                    candidate.load(in, store);
+                  }
+                  ks = candidate;
+                  System.out.println("KEYSTORE_TYPE=" + type);
+                  break;
+                } catch (Exception e) { last = e; }
               }
-              if (!ks.containsAlias(alias)) { System.err.println("SIGNING_ALIAS_MISSING"); System.exit(21); }
-              if (!ks.isKeyEntry(alias)) { System.err.println("SIGNING_ALIAS_NOT_PRIVATE_KEY"); System.exit(22); }
-              try { ks.getKey(alias, keyPass); }
-              catch (UnrecoverableKeyException e) { System.err.println("SIGNING_KEY_PASSWORD_INVALID"); System.exit(23); }
+              if (ks == null) {
+                System.err.println("STORE_LOAD_FAILED=" + last.getClass().getSimpleName() + ":" + String.valueOf(last.getMessage()));
+                System.exit(31);
+              }
+              if (!ks.containsAlias(alias)) { System.err.println("ALIAS_MISSING"); System.exit(32); }
+              if (!ks.isKeyEntry(alias)) { System.err.println("ALIAS_NOT_PRIVATE_KEY"); System.exit(33); }
+              try {
+                if (ks.getKey(alias, keyPass) == null) { System.err.println("PRIVATE_KEY_EMPTY"); System.exit(34); }
+              } catch (UnrecoverableKeyException e) {
+                System.err.println("KEY_PASSWORD_INVALID");
+                System.exit(35);
+              }
               byte[] cert = ks.getCertificate(alias).getEncoded();
               System.out.println("CERT_SHA256=" + HexFormat.of().withUpperCase().formatHex(MessageDigest.getInstance("SHA-256").digest(cert)));
             }
@@ -201,18 +218,21 @@ jobs:
           if [[ "$STATUS" -ne 0 ]]; then
             REASON="$(tr -d '\r' < "$RUNNER_TEMP/signing-validation.err" | tail -n 1)"
             case "$REASON" in
-              SIGNING_ALIAS_MISSING) echo "::error::The configured signing alias is not present in the keystore." ;;
-              SIGNING_ALIAS_NOT_PRIVATE_KEY) echo "::error::The configured alias is not a private-key entry." ;;
-              SIGNING_KEY_PASSWORD_INVALID) echo "::error::Store password and alias are valid, but IMPOSED_SIGNING_KEY_PASSWORD does not unlock the private key. Correct that repository secret; do not regenerate the keystore." ;;
-              *) echo "::error::The signing keystore could not be validated (Java exit $STATUS). Check its format and store password." ;;
+              ALIAS_MISSING) echo "::error::IMPOSED_SIGNING_KEY_ALIAS does not exist in the decoded keystore." ;;
+              ALIAS_NOT_PRIVATE_KEY) echo "::error::The configured alias is not a private-key entry." ;;
+              KEY_PASSWORD_INVALID) echo "::error::The keystore and alias are valid, but IMPOSED_SIGNING_KEY_PASSWORD does not unlock the private key. Set it to the exact key password used when the keystore was created." ;;
+              PRIVATE_KEY_EMPTY) echo "::error::The configured alias contains no private key." ;;
+              STORE_LOAD_FAILED:*) echo "::error::Cannot open the decoded keystore. $REASON. Check IMPOSED_SIGNING_KEYSTORE_B64 and IMPOSED_SIGNING_STORE_PASSWORD; do not regenerate the key." ;;
+              *) echo "::error::Signing validation failed (Java exit $STATUS). See sanitized diagnostic: $REASON" ;;
             esac
             exit 1
           fi
+          cat "$RUNNER_TEMP/signing-validation.out"
           CERT_SHA256="$(sed -n 's/^CERT_SHA256=//p' "$RUNNER_TEMP/signing-validation.out")"
           test -n "$CERT_SHA256"
           echo "certificate_sha256=$CERT_SHA256" >> "$GITHUB_OUTPUT"
-          echo "Persistent keystore, alias, private key and passwords validated."
-
+          echo "Persistent signing identity validated."
+          
       - name: Run tests and build APK
         if: ${{ steps.gate.outputs.should_build == 'true' }}
         id: build
