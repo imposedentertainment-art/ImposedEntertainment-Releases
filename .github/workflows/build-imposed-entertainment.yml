@@ -191,7 +191,11 @@ jobs:
           VERSION="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)"$/\1/p' app/build.gradle.kts | head -n 1)"
           test -n "$VERSION_CODE" && test -n "$VERSION"
           BADGING="$("$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging "$APK")"
-          grep -F "package: name='com.imposedentertainment.app' versionCode='$VERSION_CODE' versionName='$VERSION'" <<< "$BADGING" >/dev/null
+          EXPECTED_PACKAGE="com.imposedentertainment.app"
+          if [[ "$EXPECT_PRODUCTION_CERT" != "true" ]]; then
+            EXPECTED_PACKAGE="com.imposedentertainment.app.preview"
+          fi
+          grep -F "package: name='$EXPECTED_PACKAGE' versionCode='$VERSION_CODE' versionName='$VERSION'" <<< "$BADGING" >/dev/null
           SHA256="$(sha256sum "$APK" | awk '{print $1}')"
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
