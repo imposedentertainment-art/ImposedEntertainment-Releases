@@ -154,6 +154,8 @@ jobs:
           STORE="$RUNNER_TEMP/imposed-entertainment-release.jks"
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$STORE"
           test -s "$STORE"
+          echo "Decoded keystore bytes: $(wc -c < "$STORE" | tr -d " ")"
+          echo "Decoded keystore SHA-256: $(sha256sum "$STORE" | awk '{print $1}')"
           chmod 600 "$STORE"
           echo "ANDROID_KEYSTORE_PATH=$STORE" >> "$GITHUB_ENV"
 
