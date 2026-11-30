@@ -65,20 +65,18 @@ jobs:
             echo "::error::Feature branches cannot publish production releases."
             exit 1
           fi
-          USE_PRODUCTION_SIGNING=false
-          if [[ "$GITHUB_EVENT_NAME" == "schedule" || "$SOURCE_REF" == "main" || "$PUBLISH_RELEASE" == "true" ]]; then
-            if [[ -z "$SIGNING_KEYSTORE_B64" ]]; then
-              if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
-                echo "Scheduled check skipped: configure signing secrets first."
-                echo "should_run=false" >> "$GITHUB_OUTPUT"
-                exit 0
-              fi
-              echo "::error::Configure IMPOSED_SIGNING_KEYSTORE_B64 before building main or publishing."
-              exit 1
+          if [[ -z "$SIGNING_KEYSTORE_B64" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+              echo "Scheduled check skipped: configure signing secrets first."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
-            USE_PRODUCTION_SIGNING=true
+            echo "::error::Configure IMPOSED_SIGNING_KEYSTORE_B64 before building preview or production APKs."
+            exit 1
           fi
-          echo "use_production_signing=$USE_PRODUCTION_SIGNING" >> "$GITHUB_OUTPUT"
+          # Every APK, including previews, must use the same persistent signing
+          # identity or Android will reject in-place updates.
+          echo "use_production_signing=true" >> "$GITHUB_OUTPUT"
           echo "should_run=true" >> "$GITHUB_OUTPUT"
 
       - name: Download private Imposed Entertainment source archive
@@ -165,16 +163,17 @@ jobs:
         working-directory: source/android
         env:
           USE_PRODUCTION_SIGNING: ${{ steps.preflight.outputs.use_production_signing }}
+          BUILD_RELEASE: ${{ github.event_name == 'schedule' || inputs.source_ref == 'main' }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.IMPOSED_SIGNING_STORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.IMPOSED_SIGNING_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.IMPOSED_SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           gradle --no-daemon --max-workers=2 :app:testDebugUnitTest
-          if [[ "$USE_PRODUCTION_SIGNING" == "true" ]]; then
-            test -n "$ANDROID_KEYSTORE_PASSWORD"
-            test -n "$ANDROID_KEY_ALIAS"
-            test -n "$ANDROID_KEY_PASSWORD"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+          if [[ "$BUILD_RELEASE" == "true" ]]; then
             gradle --no-daemon --max-workers=2 :app:assembleRelease
             echo "apk_relative=app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
           else
@@ -188,6 +187,7 @@ jobs:
         working-directory: source/android
         env:
           EXPECT_PRODUCTION_CERT: ${{ steps.preflight.outputs.use_production_signing }}
+          EXPECT_RELEASE_PACKAGE: ${{ github.event_name == 'schedule' || inputs.source_ref == 'main' }}
           APK_RELATIVE: ${{ steps.build.outputs.apk_relative }}
         run: |
           set -euo pipefail
@@ -206,9 +206,9 @@ jobs:
           VERSION="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)"$/\1/p' app/build.gradle.kts | head -n 1)"
           test -n "$VERSION_CODE" && test -n "$VERSION"
           BADGING="$("$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK")"
-          EXPECTED_PACKAGE="com.imposedentertainment.app"
-          if [[ "$EXPECT_PRODUCTION_CERT" != "true" ]]; then
-            EXPECTED_PACKAGE="com.imposedentertainment.app.preview"
+          EXPECTED_PACKAGE="com.imposedentertainment.app.preview"
+          if [[ "$EXPECT_RELEASE_PACKAGE" == "true" ]]; then
+            EXPECTED_PACKAGE="com.imposedentertainment.app"
           fi
           grep -F "package: name='$EXPECTED_PACKAGE' versionCode='$VERSION_CODE' versionName='$VERSION'" <<< "$BADGING" >/dev/null
           SHA256="$(sha256sum "$APK" | awk '{print $1}')"
