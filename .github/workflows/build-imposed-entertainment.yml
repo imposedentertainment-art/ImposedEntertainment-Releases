@@ -3,10 +3,6 @@ name: Build and publish Imposed Entertainment
 on:
   schedule:
     - cron: "*/5 * * * *"
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/build-imposed-entertainment.yml"
   workflow_dispatch:
     inputs:
       source_ref:
