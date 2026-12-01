@@ -4,18 +4,22 @@ Official public Android release channel for Imposed Entertainment.
 
 - **App source:** kept private in `imposedentertainment-art/imposed-entertainment`.
 - **Hosted build runner:** this public repository builds the private source, avoiding the exhausted Actions allowance on the private source repository.
-- **APK releases:** published here as GitHub Release assets.
+- **Production APKs:** published here as GitHub Release assets.
 - **In-app updates:** the app reads [latest.json](./latest.json), verifies the SHA-256 checksum and installed signing identity, then asks Android to install the update.
 
 ## Installation
 
-No installable APK has been published yet. The first APK will appear under [Releases](../../releases) after the initial feature-branch build is verified and a production release is approved.
+Download the latest signed production APK from [Releases](../../releases). Install it on Android and approve the system installation prompt.
+
+The first production installation may require removing an earlier preview-package build first. Preview builds use a different Android package identity and cannot update the production app.
 
 ## Build and release
 
-See [BUILD-SETUP.md](./BUILD-SETUP.md) for the one-time secrets setup, feature-branch testing, and automatic production release process.
+The private source repository's `main` branch is the only release source. The hosted workflow checks for newer production versions and, after tests and release verification pass, publishes the signed APK as a GitHub Release asset and updates [latest.json](./latest.json).
 
-The hosted workflow polls private source `main` every five minutes. It publishes only a higher verified app version. Feature-branch test builds are non-production previews and must not be installed over a production copy.
+There is no preview release channel. Feature branches are not published to this repository.
+
+See [BUILD-SETUP.md](./BUILD-SETUP.md) for the production build and release process.
 
 ## Security
 
