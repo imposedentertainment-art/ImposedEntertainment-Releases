@@ -30,9 +30,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --location --retry 3 \
-            https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/latest.json \
-            --output latest.json
+          gh api "repos/$GITHUB_REPOSITORY/contents/latest.json?ref=main" --jq '.content' \
+            | base64 --decode > latest.json
           jq -e '.version and .versionCode != null' latest.json >/dev/null
 
       - name: Check one-time setup
