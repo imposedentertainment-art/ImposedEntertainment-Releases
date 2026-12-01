@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: imposed-entertainment-release-build
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -230,11 +230,34 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.IMPOSED_SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          gradle --no-daemon --max-workers=2 :app:testDebugUnitTest
+          gradle --no-daemon --max-workers=2 --console=plain :app:testDebugUnitTest
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          import sys
+
+          reports = sorted(Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+          if not reports:
+              raise SystemExit("No JUnit XML reports were produced by testDebugUnitTest.")
+          totals = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
+          for report in reports:
+              root = ET.parse(report).getroot()
+              suites = [root] if root.tag == "testsuite" else root.findall(".//testsuite")
+              for suite in suites:
+                  for key in totals:
+                      totals[key] += int(suite.attrib.get(key, "0"))
+          passed = totals["tests"] - totals["failures"] - totals["errors"] - totals["skipped"]
+          print(
+              f"Unit tests: {passed}/{totals['tests']} passed "
+              f"({totals['skipped']} skipped, {totals['failures']} failures, {totals['errors']} errors)."
+          )
+          if totals["tests"] == 0 or totals["failures"] or totals["errors"]:
+              sys.exit(1)
+          PY
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           test -n "$ANDROID_KEY_ALIAS"
           test -n "$ANDROID_KEY_PASSWORD"
-          gradle --no-daemon --max-workers=2 :app:assembleRelease
+          gradle --no-daemon --max-workers=2 --console=plain :app:assembleRelease
           echo "apk_relative=app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
 
       - name: Verify APK identity, version, alignment and signature
@@ -324,3 +347,11 @@ jobs:
             -f content="$MANIFEST_CONTENT" \
             -f sha="$MANIFEST_SHA" \
             -f branch="main"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/latest.json" \
+            --output "$RUNNER_TEMP/published-latest.json"
+          jq -e --arg version "$VERSION" --argjson versionCode "$VERSION_CODE" \
+            --arg downloadUrl "$DOWNLOAD_URL" --arg sha256 "$APK_SHA256" \
+            '.version == $version and .versionCode == $versionCode and .downloadUrl == $downloadUrl and .sha256 == $sha256' \
+            "$RUNNER_TEMP/published-latest.json" >/dev/null
+          echo "Public latest.json matches the verified production APK."
