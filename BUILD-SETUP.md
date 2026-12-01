@@ -62,3 +62,12 @@ The production Android package is `com.imposedentertainment.app`. Earlier previe
 Do not change the production keystore after the first public release. Android will reject updates signed by a different key.
 
 The hosted workflow runs every five minutes and also starts immediately when `main` in this release repository receives a push. After merging a newer version into the private source repository's `main`, this scheduled check detects it and starts the production build; a push here can be used to request an immediate check.
+
+## Build failure correction — Android 1.0.7
+
+The first production build attempt for source version 1.0.7 (versionCode 8) reached Kotlin compilation and failed in `ImposedEntertainmentApp.kt`:
+
+- The independent artist-profile `AlertDialog` had been placed inside the `LazyColumn` builder because the list scope was not closed. The closing brace was restored so the dialog is in the enclosing `@Composable` function scope.
+- The shared `Line` divider colour referenced by account, staff and notification UI had been removed from the theme. It was restored in `ui/theme/Theme.kt` using the existing outline colour (`#30384B`).
+
+These source corrections were committed to private source `main` as `bda17948132a234e75eea01ceb3f2d36a5f34435` and `937f66bf3c31285b0e27a59e7b874dc10cec196d`. A subsequent production workflow run must pass Kotlin compilation, unit tests, release assembly, APK identity/signature verification and publication before 1.0.7 is considered released.
