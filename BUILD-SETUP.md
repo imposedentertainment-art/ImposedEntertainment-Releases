@@ -75,3 +75,5 @@ These source corrections were committed to private source `main` as `bda17948132
 A follow-up compiler pass exposed a second scope issue in the same account screen: the update-check footer also belongs inside the `LazyColumn`, while the artist-profile dialog must be outside it. The footer remains a list item and the dialog now follows the list closure. This correction is on private source `main` as `d19022292c8ea4c2b060d829cd17f0b77a7f7f6a`.
 
 The follow-up source correction also keeps the app-update footer inside the `LazyColumn` (as an `item`) while closing the list before the independent artist dialog. This exact scope arrangement is committed to private source `main` as `da9b76a306f1c7268bda6107d25e6f533af9d280`.
+
+The next compiler pass confirmed the app source now compiles, then exposed stale unit-test calls to `WorkspaceReleasePolicy.visibleReleases`: both omitted the required `isOwnerWorkspace` argument. The artist and label tests now explicitly pass `false` for that flag in private source `main` commit `745e16bb425dc991ac1df964a8e371671c7210ed`.
