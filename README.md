@@ -26,3 +26,7 @@ See [BUILD-SETUP.md](./BUILD-SETUP.md) for the production build and release proc
 Production APKs must always use the same dedicated Imposed Entertainment release keystore. Never reuse another app's signing key or commit a keystore, password, or access token. The public update manifest is changed only after the published APK has been independently downloaded and its SHA-256 checksum verified.
 
 Application source code and signing secrets are not stored in this repository.
+
+## About GitHub's “Source code” links
+
+GitHub automatically generates the **Source code (zip)** and **Source code (tar.gz)** links shown on release pages. GitHub currently provides no repository setting or release API option to remove those generated links. They are snapshots of this public release repository only (the workflow, documentation and update manifest); they do **not** contain the Android application source. The only installable application download is the explicitly named `ImposedEntertainment-<version>.apk` release asset. The complete Android source remains in the private `imposed-entertainment` repository.
