@@ -1,57 +1,58 @@
-# Hosted Android build setup
+# Hosted Android production build setup
 
-This public release repository builds the Android app from the private source repository. It follows the same release-runner architecture as ApexPulse: GitHub Actions runs from this public repository, so the exhausted Actions allowance on the private source repository is not used.
+This public release repository builds the Android app from the private source repository. GitHub Actions runs from this public repository, so the exhausted Actions allowance on the private source repository is not used.
 
-The workflow checks private source `main` every five minutes. It only builds and publishes when both `versionName` and `versionCode` are newer than the public `latest.json` manifest. Feature branches can be built manually as non-production preview APKs.
+## Release source and channel
+
+- The only permitted release source is private source branch `main`.
+- This repository publishes production APKs only. There is no preview APK or preview release channel.
+- The hosted workflow checks for a newer app version, runs the Android unit tests, builds the production release APK, verifies its package identity, version, alignment and signing certificate, then publishes it as a GitHub Release asset.
+- After publication, the workflow downloads the release asset again, verifies its SHA-256 checksum, and updates `latest.json`.
 
 ## One-time repository secrets
 
 Open **Settings → Secrets and variables → Actions → New repository secret** in this public repository.
 
-### 1. Private source checkout token
+### Private source checkout token
 
-Create a fine-grained personal access token:
+The workflow needs a fine-grained personal access token with:
 - Resource owner: `imposedentertainment-art`
 - Repository access: only `imposed-entertainment`
 - Repository permissions: **Contents: Read-only**
-- No write, Actions, administration, or release permissions.
 
-Add it as:
+The secret name is:
 
 `IMPOSED_SOURCE_TOKEN`
 
 This token lets the public release workflow read the private app source. It is not included in the APK or written to Git.
 
-### 2. Production signing key
+### Production signing key
 
 Use the existing Imposed Entertainment keystore created for this app. Do not generate a replacement key and do not upload the keystore to either repository.
 
-Add these four secrets, using the same values already configured in the private source repository:
+The following four secrets must remain configured with the verified values:
 
 | Secret | Value |
 |---|---|
-| `IMPOSED_SIGNING_KEYSTORE_B64` | Base64 contents of `imposed-entertainment-release.base64` |
+| `IMPOSED_SIGNING_KEYSTORE_B64` | Base64 contents of the existing release keystore |
 | `IMPOSED_SIGNING_STORE_PASSWORD` | Keystore password |
 | `IMPOSED_SIGNING_KEY_ALIAS` | `imposed-entertainment` |
 | `IMPOSED_SIGNING_KEY_PASSWORD` | Key password |
 
-Do not paste any secret into ChatGPT, issues, commits, workflow files, or public repository files. The signing key is only restored on the hosted runner for a trusted production build.
+Do not paste any secret into ChatGPT, issues, commits, workflow files, or public repository files. The signing key is restored only on the hosted runner for a trusted production build.
 
-## Build a feature branch for testing
+## Production release process
 
-1. Open **Actions** in this public repository.
-2. Select **Build and publish Imposed Entertainment**.
-3. Select **Run workflow**.
-4. Enter the private source branch, initially `feat/android-app-foundation`.
-5. Leave **Publish this verified production APK** disabled.
-6. Run the workflow and download the APK from its workflow artifact.
-
-A feature-branch build uses the Android debug signing identity and is a preview only. It cannot update or replace a production installation.
-
-## Production releases and in-app updates
-
-After the app is reviewed and promoted to private source `main`, increase both `versionCode` and `versionName` in `android/app/build.gradle.kts`. The scheduled public workflow will detect the newer version, run unit tests, build the signed release APK, verify package identity, version, APK alignment and signature, publish the APK as a GitHub Release asset, download that asset again, verify its SHA-256, and only then update `latest.json`.
+1. Complete and review the app changes in the private source repository.
+2. Merge the approved changes into private source `main`.
+3. Increase both `versionCode` and `versionName` in `android/app/build.gradle.kts` for each new app release.
+4. The hosted workflow detects the newer production version, runs unit tests, builds the signed release APK, and verifies the package identity, version, APK alignment and signing certificate.
+5. The workflow publishes the APK as a GitHub Release asset, downloads that asset again, verifies its SHA-256 checksum, and only then updates `latest.json`.
 
 The app's update screen reads the public manifest, downloads the release asset, checks the SHA-256, package name, version and installed signing certificate, then opens Android's installer for user confirmation.
 
-**Important:** Do not install a preview APK over a production installation. Do not change the production keystore after the first public release; Android will reject updates signed by a different key.
+## Installation and signing
+
+The production Android package is `com.imposedentertainment.app`. Earlier preview-package builds use `com.imposedentertainment.app.preview` and are separate Android installations; they cannot be installed as in-place updates to the production package.
+
+Do not change the production keystore after the first public release. Android will reject updates signed by a different key.
