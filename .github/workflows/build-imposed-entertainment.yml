@@ -1,6 +1,8 @@
 name: Build and publish Imposed Entertainment
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
@@ -249,7 +251,7 @@ jobs:
         working-directory: source/android
         env:
           USE_PRODUCTION_SIGNING: ${{ steps.preflight.outputs.use_production_signing }}
-          BUILD_RELEASE: ${{ github.event_name == 'schedule' || inputs.source_ref == 'main' }}
+          BUILD_RELEASE: ${{ github.event_name != 'workflow_dispatch' || inputs.source_ref == 'main' }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.IMPOSED_SIGNING_STORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.IMPOSED_SIGNING_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.IMPOSED_SIGNING_KEY_PASSWORD }}
@@ -274,7 +276,7 @@ jobs:
         env:
           EXPECT_PRODUCTION_CERT: ${{ steps.preflight.outputs.use_production_signing }}
           EXPECTED_CERT_SHA256: ${{ steps.signing.outputs.certificate_sha256 }}
-          EXPECT_RELEASE_PACKAGE: ${{ github.event_name == 'schedule' || inputs.source_ref == 'main' }}
+          EXPECT_RELEASE_PACKAGE: ${{ github.event_name != 'workflow_dispatch' || inputs.source_ref == 'main' }}
           APK_RELATIVE: ${{ steps.build.outputs.apk_relative }}
         run: |
           set -euo pipefail
