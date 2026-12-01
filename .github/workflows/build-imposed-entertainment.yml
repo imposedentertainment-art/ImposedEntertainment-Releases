@@ -347,9 +347,8 @@ jobs:
             -f content="$MANIFEST_CONTENT" \
             -f sha="$MANIFEST_SHA" \
             -f branch="main"
-          curl --fail --silent --show-error --location --retry 3 \
-            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/latest.json" \
-            --output "$RUNNER_TEMP/published-latest.json"
+          gh api "repos/$GITHUB_REPOSITORY/contents/latest.json?ref=main" --jq '.content' \
+            | base64 --decode > "$RUNNER_TEMP/published-latest.json"
           jq -e --arg version "$VERSION" --argjson versionCode "$VERSION_CODE" \
             --arg downloadUrl "$DOWNLOAD_URL" --arg sha256 "$APK_SHA256" \
             '.version == $version and .versionCode == $versionCode and .downloadUrl == $downloadUrl and .sha256 == $sha256' \
