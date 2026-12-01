@@ -51,6 +51,10 @@ Do not paste any secret into ChatGPT, issues, commits, workflow files, or public
 
 The app's update screen reads the public manifest, downloads the release asset, checks the SHA-256, package name, version and installed signing certificate, then opens Android's installer for user confirmation.
 
+## Public repository contents and GitHub source archives
+
+This repository is a release/distribution channel, not the app's source repository. It contains only release automation, documentation and the update manifest. GitHub automatically displays generated “Source code (zip)” and “Source code (tar.gz)” snapshots on release pages; GitHub does not currently offer a supported way to disable or remove these generated links. Those snapshots contain only this public repository's files and never the Android app source. Users should install only the explicitly named `ImposedEntertainment-<version>.apk` release asset. The full Android application source remains private in `imposedentertainment-art/imposed-entertainment`.
+
 ## Installation and signing
 
 The production Android package is `com.imposedentertainment.app`. Earlier preview-package builds use `com.imposedentertainment.app.preview` and are separate Android installations; they cannot be installed as in-place updates to the production package.
