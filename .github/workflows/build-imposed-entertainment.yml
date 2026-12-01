@@ -10,7 +10,7 @@ on:
       source_ref:
         description: Private Imposed Entertainment source branch or tag
         required: true
-        default: feat/android-app-foundation
+        default: main
         type: string
       publish_release:
         description: Publish this verified production APK (main only)
@@ -73,11 +73,11 @@ jobs:
               echo "should_run=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            echo "::error::Configure IMPOSED_SIGNING_KEYSTORE_B64 before building preview or production APKs."
+            echo "::error::Configure IMPOSED_SIGNING_KEYSTORE_B64 before building production APKs."
             exit 1
           fi
-          # Every APK, including previews, must use the same persistent signing
-          # identity or Android will reject in-place updates.
+          # Production APKs always use the persistent signing identity so Android
+          # accepts in-place updates.
           echo "use_production_signing=true" >> "$GITHUB_OUTPUT"
           echo "should_run=true" >> "$GITHUB_OUTPUT"
 
