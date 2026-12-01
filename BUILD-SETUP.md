@@ -86,3 +86,11 @@ The next compiler pass confirmed the app source now compiles, then exposed stale
 - Change set: private source PR #45, distinct Owner, Staff, Artist and User experiences plus network request and catalogue fixes
 
 This documentation commit requests an immediate run of the existing production workflow. The workflow must run the source unit tests, assemble the release APK, validate the existing production signing identity, and publish only after checksum verification. No manifest, signing secret, keystore, or application backend configuration has been changed manually.
+
+## Build retry — Imposed Entertainment 1.0.8
+
+- Follow-up private source commit: `98af2cb59f36b6885485f8253316d37d106ad8b6`
+- Previous run: [#36](https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/actions/runs/46719515852)
+- Failure isolated to a duplicate `.getOrDefault(false)` in the royalty period validation expression. The duplicate fallback has been removed; no signing, backend or manifest changes were made.
+
+This documentation update requests a fresh run of the existing production workflow against private source `main`.
