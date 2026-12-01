@@ -1,8 +1,8 @@
 {
-  "version": "1.0.10",
-  "versionCode": 11,
+  "version": "1.0.11",
+  "versionCode": 12,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v1.0.10/ImposedEntertainment-1.0.10.apk",
-  "sha256": "db71e964fa7a35c17b992b98fe013f381d8829ff811551eff99cc12adb5aafd9",
-  "releaseNotes": "Imposed Entertainment 1.0.10 Android release."
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v1.0.11/ImposedEntertainment-1.0.11.apk",
+  "sha256": "0e4682b8b6f4834b1cac5dd542f0508ae0c46a3db496f9ab13e47692baa234e3",
+  "releaseNotes": "Imposed Entertainment 1.0.11 Android release."
 }
