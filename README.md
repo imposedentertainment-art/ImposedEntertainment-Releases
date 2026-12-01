@@ -19,6 +19,8 @@ The private source repository's `main` branch is the only release source. The ho
 
 There is no preview release channel. Feature branches are not published to this repository.
 
+A successful workflow status alone does not mean an APK was built: the production build, unit-test, signing, package and checksum-verification steps must all complete, and the APK must appear as a release asset before a version is considered published.
+
 See [BUILD-SETUP.md](./BUILD-SETUP.md) for the production build and release process.
 
 ## Security
