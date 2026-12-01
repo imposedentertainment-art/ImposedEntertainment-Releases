@@ -15,7 +15,7 @@ The first production installation may require removing an earlier preview-packag
 
 ## Build and release
 
-The private source repository's `main` branch is the only release source. The hosted workflow checks for newer production versions and, after tests and release verification pass, publishes the signed APK as a GitHub Release asset and updates [latest.json](./latest.json).
+The private source repository's `main` branch is the only release source. The hosted workflow checks for newer production versions and, after tests and release verification pass, publishes the signed APK as a GitHub Release asset and updates [latest.json](./latest.json). A push to this public release repository also starts an immediate check of the current private source.
 
 There is no preview release channel. Feature branches are not published to this repository.
 
