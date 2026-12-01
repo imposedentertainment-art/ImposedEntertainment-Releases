@@ -60,3 +60,5 @@ This repository is a release/distribution channel, not the app's source reposito
 The production Android package is `com.imposedentertainment.app`. Earlier preview-package builds use `com.imposedentertainment.app.preview` and are separate Android installations; they cannot be installed as in-place updates to the production package.
 
 Do not change the production keystore after the first public release. Android will reject updates signed by a different key.
+
+The hosted workflow runs every five minutes and also starts immediately when `main` in this release repository receives a push. After merging a newer version into the private source repository's `main`, this scheduled check detects it and starts the production build; a push here can be used to request an immediate check.
