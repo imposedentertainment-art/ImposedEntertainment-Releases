@@ -71,3 +71,5 @@ The first production build attempt for source version 1.0.7 (versionCode 8) reac
 - The shared `Line` divider colour referenced by account, staff and notification UI had been removed from the theme. It was restored in `ui/theme/Theme.kt` using the existing outline colour (`#30384B`).
 
 These source corrections were committed to private source `main` as `bda17948132a234e75eea01ceb3f2d36a5f34435` and `937f66bf3c31285b0e27a59e7b874dc10cec196d`. A subsequent production workflow run must pass Kotlin compilation, unit tests, release assembly, APK identity/signature verification and publication before 1.0.7 is considered released.
+
+A follow-up compiler pass exposed a second scope issue in the same account screen: the update-check footer also belongs inside the `LazyColumn`, while the artist-profile dialog must be outside it. The footer remains a list item and the dialog now follows the list closure. This correction is on private source `main` as `d19022292c8ea4c2b060d829cd17f0b77a7f7f6a`.
