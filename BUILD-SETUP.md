@@ -94,3 +94,14 @@ This documentation commit requests an immediate run of the existing production w
 - Failure isolated to a duplicate `.getOrDefault(false)` in the royalty period validation expression. The duplicate fallback has been removed; no signing, backend or manifest changes were made.
 
 This documentation update requests a fresh run of the existing production workflow against private source `main`.
+
+## Production build result — Imposed Entertainment 1.0.8
+
+- Workflow run: [#37 — successful](https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/actions/runs/46719895965)
+- Corrected private source commit: `98af2cb59f36b6885485f8253316d37d106ad8b6`
+- Release: [Imposed Entertainment 1.0.8](https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/tag/v1.0.8)
+- APK asset: [ImposedEntertainment-1.0.8.apk](https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v1.0.8/ImposedEntertainment-1.0.8.apk)
+- APK size: `3,920,249` bytes
+- Published SHA-256: `7f52520465889f995d9f3d3e654e06422a9460f0ddbcea7ad9e17ea8d8b9f00c`
+
+Run #37 passed the unit-test and release-assembly step, APK package/version/icon/alignment/signature validation, artifact upload, and publication. The post-publish download and checksum verification also passed before `latest.json` was updated to version `1.0.8`, version code `9`. The published APK is signed with the existing production identity; no replacement keystore was created. The failed first attempt (#36) did not publish or change the manifest.
