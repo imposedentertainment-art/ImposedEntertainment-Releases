@@ -77,3 +77,12 @@ A follow-up compiler pass exposed a second scope issue in the same account scree
 The follow-up source correction also keeps the app-update footer inside the `LazyColumn` (as an `item`) while closing the list before the independent artist dialog. This exact scope arrangement is committed to private source `main` as `da9b76a306f1c7268bda6107d25e6f533af9d280`.
 
 The next compiler pass confirmed the app source now compiles, then exposed stale unit-test calls to `WorkspaceReleasePolicy.visibleReleases`: both omitted the required `isOwnerWorkspace` argument. The artist and label tests now explicitly pass `false` for that flag in private source `main` commit `745e16bb425dc991ac1df964a8e371671c7210ed`.
+
+## Production build request — Imposed Entertainment 1.0.8
+
+- Private source: `imposedentertainment-art/imposed-entertainment` branch `main`
+- Merged source commit: `db7796414a3b8d8b53eb22390bd1836f133302cd`
+- Source version: `1.0.8` (version code `9`)
+- Change set: private source PR #45, distinct Owner, Staff, Artist and User experiences plus network request and catalogue fixes
+
+This documentation commit requests an immediate run of the existing production workflow. The workflow must run the source unit tests, assemble the release APK, validate the existing production signing identity, and publish only after checksum verification. No manifest, signing secret, keystore, or application backend configuration has been changed manually.
