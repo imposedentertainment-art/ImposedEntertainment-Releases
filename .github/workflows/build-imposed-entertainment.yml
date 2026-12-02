@@ -1,4 +1,5 @@
 name: Build and publish Imposed Entertainment
+# Rebuild production from the latest merged Imposed Entertainment source (1.1.2 candidate).
 
 on:
   push:
