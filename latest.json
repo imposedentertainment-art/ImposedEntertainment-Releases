@@ -1,8 +1,8 @@
 {
-  "version": "1.2.0",
-  "versionCode": 16,
+  "version": "1.3.0",
+  "versionCode": 17,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v1.2.0/ImposedEntertainment-1.2.0.apk",
-  "sha256": "33bf05b0a285fee0125e76611b74b47bb1c8e6f8f98b7ae954c93f1a132fe4d4",
-  "releaseNotes": "Imposed Entertainment 1.2.0 Android release."
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v1.3.0/ImposedEntertainment-1.3.0.apk",
+  "sha256": "949c7c2dbbeb833e3ba19adabfd8384ce5975fe8c1f5d57a844fc73ea3b815bc",
+  "releaseNotes": "Label workflow repairs, improved artist roster management, artist and group merchandise, better audio controls, clearer update and catalogue flows, refreshed Android interface."
 }
