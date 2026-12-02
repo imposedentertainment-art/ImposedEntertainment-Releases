@@ -1,8 +1,8 @@
 {
-  "version": "1.3.2",
-  "versionCode": 19,
+  "version": "1.4.0",
+  "versionCode": 20,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v1.3.2/ImposedEntertainment-1.3.2.apk",
-  "sha256": "97f517ecabf02743844fca473398041164786494c1ccd5c9c90bb41bccd8c93c",
-  "releaseNotes": "Fixed label roster loading and band member discovery. Audio volume now stays synchronized with Android system volume and gives haptic feedback at 25%, 50%, 75% and 100%."
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v1.4.0/ImposedEntertainment-1.4.0.apk",
+  "sha256": "07140d4c96a321f326c7b87a6dfcada2289c2f385a7720921bbf6c906bda1e9f",
+  "releaseNotes": "Imposed Entertainment 1.4.0 - Save release metadata and cover artwork as private on-device drafts without a connection. - Choose manual sync or automatic background sync when a network becomes available. - Keep local drafts until the server confirms successful creation. - Restore the main navigation and catalogue/search state after Android recreates the activity. - Improve band line-up failure messages and roster retry controls. - Includes the roster permission and audio-volume synchronization repairs from 1.3.2. "
 }
