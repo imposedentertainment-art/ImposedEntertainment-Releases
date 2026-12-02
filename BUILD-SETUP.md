@@ -105,3 +105,10 @@ This documentation update requests a fresh run of the existing production workfl
 - Published SHA-256: `7f52520465889f995d9f3d3e654e06422a9460f0ddbcea7ad9e17ea8d8b9f00c`
 
 Run #37 passed the unit-test and release-assembly step, APK package/version/icon/alignment/signature validation, artifact upload, and publication. The post-publish download and checksum verification also passed before `latest.json` was updated to version `1.0.8`, version code `9`. The published APK is signed with the existing production identity; no replacement keystore was created. The failed first attempt (#36) did not publish or change the manifest.
+## Production build request — Imposed Entertainment 1.1.1
+
+- Private source repository: `imposedentertainment-art/imposed-entertainment`
+- Merged source commit: `8b94e1b17a1dc72b65569f930e57a46ae0c5aa3f`
+- Source version: `1.1.1` (version code `14`)
+
+This commit requests an immediate production build from the private source `main`. The hosted workflow must pass unit tests, release assembly, persistent signing-key validation, APK package/version/alignment/signature verification, asset upload, and post-publication checksum verification before updating `latest.json`.
