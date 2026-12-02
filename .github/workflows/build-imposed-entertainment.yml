@@ -40,6 +40,7 @@ jobs:
         env:
           SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
           SIGNING_KEYSTORE_B64: ${{ secrets.IMPOSED_SIGNING_KEYSTORE_B64 }}
+          IMPOSED_ID_PUBLISHABLE_KEY: ${{ secrets.IMPOSED_ID_PUBLISHABLE_KEY }}
         run: |
           set -euo pipefail
           if [[ -z "$SOURCE_TOKEN" ]]; then
@@ -48,6 +49,10 @@ jobs:
           fi
           if [[ -z "$SIGNING_KEYSTORE_B64" ]]; then
             echo "::error::IMPOSED_SIGNING_KEYSTORE_B64 is missing; refusing to report a skipped production build as successful."
+            exit 1
+          fi
+          if [[ -z "$IMPOSED_ID_PUBLISHABLE_KEY" ]]; then
+            echo "::error::IMPOSED_ID_PUBLISHABLE_KEY is missing; refusing to publish an APK with email/password sign-in disabled."
             exit 1
           fi
           # Production APKs always use the persistent signing identity so Android
