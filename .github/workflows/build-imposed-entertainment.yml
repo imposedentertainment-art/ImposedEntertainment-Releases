@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: imposed-entertainment-release-build
+  group: imposed-entertainment-release-build-1-1-2
   cancel-in-progress: false
 
 jobs:
