@@ -149,6 +149,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.IMPOSED_SIGNING_STORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.IMPOSED_SIGNING_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.IMPOSED_SIGNING_KEY_PASSWORD }}
+          IMPOSED_ID_PUBLISHABLE_KEY: ${{ secrets.IMPOSED_ID_PUBLISHABLE_KEY }}
         run: |
           set -euo pipefail
           test -s "$ANDROID_KEYSTORE_PATH"
