@@ -1,5 +1,5 @@
 name: Build and publish Imposed Entertainment
-# Rebuild production from the latest merged Imposed Entertainment source (1.3.1 candidate).
+# Rebuild production from the latest merged Imposed Entertainment source (1.3.2 candidate).
 # Trigger production build with the configured Imposed ID publishable key.
 
 on:
@@ -12,7 +12,7 @@ on:
       release_notes:
         description: Notes shown in the in-app update prompt
         required: false
-        default: "Label workflow repairs, improved artist roster management, artist and group merchandise, better audio controls, clearer update and catalogue flows, refreshed Android interface."
+        default: "Fixed label roster loading and band member discovery; synchronized Android system volume changes and added 25/50/75/100 haptic feedback."
         type: string
 
 permissions:
