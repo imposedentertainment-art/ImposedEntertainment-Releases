@@ -4,5 +4,5 @@
   "minimumVersion": "1.0.0",
   "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v1.3.2/ImposedEntertainment-1.3.2.apk",
   "sha256": "97f517ecabf02743844fca473398041164786494c1ccd5c9c90bb41bccd8c93c",
-  "releaseNotes": "Imposed Entertainment 1.3.2 Android release."
+  "releaseNotes": "Fixed label roster loading and band member discovery. Audio volume now stays synchronized with Android system volume and gives haptic feedback at 25%, 50%, 75% and 100%."
 }
