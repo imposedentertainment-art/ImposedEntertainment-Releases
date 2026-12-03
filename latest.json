@@ -1,8 +1,8 @@
 {
-  "version": "2.0.2",
-  "versionCode": 24,
+  "version": "2.0.3",
+  "versionCode": 25,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.0.2/ImposedEntertainment-2.0.2.apk",
-  "sha256": "b5759aa5d420c5c05bba2324f303403c25581398ea79c8be91c2693b8130c098",
-  "releaseNotes": "# Imposed Entertainment 2.0.2 - Reworked the native Android distribution workspace around Stardust Distro's primary navigation and cleaner light visual language: Dashboard, Catalog, Deliveries, Migration, Testing and Settings. - Opens verified Owner and Staff label accounts directly into the Distribution workspace; Artist accounts enter their artist workspace. - Removes guest/listener entry and public-music bypasses from the app. Verified standard User-tier accounts are denied workspace access until the label assigns an approved tier. - Retains Imposed ID, the separate Imposed Entertainment Supabase backend, the existing Android package ID, signing identity and GitHub update mechanism. - Add"
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.0.3/ImposedEntertainment-2.0.3.apk",
+  "sha256": "7ebf87ffdd382adcaf64b7e046ac05b992182d624d8c8abb0546880ed64ba4b6",
+  "releaseNotes": "# Imposed Entertainment 2.0.3 - Rebuilds the distribution workspace as a native Android Compose experience using Stardust Distro's navigation and workflows: Dashboard, Catalog, Deliveries, Analytics, Artists/Groups, Batch/Import, Genre Mapping, Testing/Migration and Settings. - Adds a six-step native release creation and draft/rejected metadata-edit wizard, including UPC/EAN, release and original-release dates, copyright and release territory rights. - Persists allowed and excluded release territories in IE Supabase, restores them when editing, and preserves them through offline draft sync. - Enforces per-release territory rights during DDEX ERN TestMessage preview generation by intersecting"
 }
