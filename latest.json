@@ -1,8 +1,8 @@
 {
-  "version": "2.0.0",
-  "versionCode": 22,
+  "version": "2.0.1",
+  "versionCode": 23,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.0.0/ImposedEntertainment-2.0.0.apk",
-  "sha256": "8a614a46f796b11d75c7b6a3749dd037dc2ac884a2aa834a87af639303fa460b",
-  "releaseNotes": "# Imposed Entertainment 2.0.0 - Add native release distribution asset-package preparation to the label workspace. - Include a release manifest, contributor credits, original cover artwork and recorded Stereo/Spatial source masters. - Calculate SHA-256 checksums from the actual artwork and audio assets. - Validate GTIN check digits, ISRC syntax, track order, durations and asset availability before export. - Fix private Storage access for users who are authorised to manage or access a release, without granting general access to private audio. - Keep the Android app native (Kotlin, Jetpack Compose and Media3) and retain the existing Imposed ID + Imposed Entertainment Supabase architecture. - Re"
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.0.1/ImposedEntertainment-2.0.1.apk",
+  "sha256": "ab99843f919aba376b1f30a2875264e9bd73d972950d61974d6b005a40b519db",
+  "releaseNotes": "# Imposed Entertainment 2.0.1 - Rebuilds the label distribution workspace as native Android UI in the Imposed Entertainment app. - Adds a searchable release catalogue, delivery records and distribution settings backed by the Imposed Entertainment Supabase project. - Adds release asset-package preparation with metadata, artwork, audio assets and SHA-256 checksums. - Adds DDEX ERN 3.8.2, 4.2 and 4.3 TestMessage preview builders and validation tests. - Adds distribution import foundations, GTIN validation and genre mapping. - Preserves Imposed ID identity, the Imposed Entertainment Supabase backend, the existing Android application ID and the production update/signing path. This release provide"
 }
