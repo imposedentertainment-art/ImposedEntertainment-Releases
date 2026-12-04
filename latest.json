@@ -1,8 +1,8 @@
 {
-  "version": "2.0.3",
-  "versionCode": 25,
+  "version": "2.0.4",
+  "versionCode": 26,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.0.3/ImposedEntertainment-2.0.3.apk",
-  "sha256": "7ebf87ffdd382adcaf64b7e046ac05b992182d624d8c8abb0546880ed64ba4b6",
-  "releaseNotes": "# Imposed Entertainment 2.0.3 - Rebuilds the distribution workspace as a native Android Compose experience using Stardust Distro's navigation and workflows: Dashboard, Catalog, Deliveries, Analytics, Artists/Groups, Batch/Import, Genre Mapping, Testing/Migration and Settings. - Adds a six-step native release creation and draft/rejected metadata-edit wizard, including UPC/EAN, release and original-release dates, copyright and release territory rights. - Persists allowed and excluded release territories in IE Supabase, restores them when editing, and preserves them through offline draft sync. - Enforces per-release territory rights during DDEX ERN TestMessage preview generation by intersecting"
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.0.4/ImposedEntertainment-2.0.4.apk",
+  "sha256": "69a6a6b618f5566bc1af63d02fbd70b0772d892132f302d5a3fe848efa998d35",
+  "releaseNotes": "# Imposed Entertainment 2.0.4 Native Compose label studio with tier-aware owner/staff/artist/user access. Guest saves stay local and merge into signed-in libraries. Adds release search/format filters, schedule, drafts, metadata/tracks, audio/artwork uploads, artist/group roster and artist-only delivery status. Label tools: delivery ledger, tasks, royalties, documents, insights, DDEX preview, CSV staging and genre mapping. Public views use invoker security and limited anonymous columns; private drafts/master paths stay protected. Keeps Imposed ID, IE Supabase, app identity and updater. DDEX/CSV are preparation only; no live DSP delivery. "
 }
