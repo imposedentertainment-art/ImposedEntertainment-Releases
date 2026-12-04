@@ -1,8 +1,8 @@
 {
-  "version": "2.0.4",
-  "versionCode": 26,
+  "version": "2.0.5",
+  "versionCode": 27,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.0.4/ImposedEntertainment-2.0.4.apk",
-  "sha256": "69a6a6b618f5566bc1af63d02fbd70b0772d892132f302d5a3fe848efa998d35",
-  "releaseNotes": "# Imposed Entertainment 2.0.4 Native Compose label studio with tier-aware owner/staff/artist/user access. Guest saves stay local and merge into signed-in libraries. Adds release search/format filters, schedule, drafts, metadata/tracks, audio/artwork uploads, artist/group roster and artist-only delivery status. Label tools: delivery ledger, tasks, royalties, documents, insights, DDEX preview, CSV staging and genre mapping. Public views use invoker security and limited anonymous columns; private drafts/master paths stay protected. Keeps Imposed ID, IE Supabase, app identity and updater. DDEX/CSV are preparation only; no live DSP delivery. "
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.0.5/ImposedEntertainment-2.0.5.apk",
+  "sha256": "cb8f0dba349e2e5651260ab961894274c90673613428d584fe5cf3a655ae9cbd",
+  "releaseNotes": "# Imposed Entertainment 2.0.5 Private label-to-artist workspace only. Removes guest/listener access and public streaming; anonymous catalogue and audio-stream access are disabled. Tightens artist-tier access for documents, memberships and temporary staff grants, and lets verified label Staff create private release drafts. Polishes small-screen safe areas, animated dashboard metrics and transitions, simplifies Operations to Delivery, Tasks, Royalties and Files, and makes GitHub in-app updates clearer with installed version and release notes. Keeps Imposed ID, private IE Supabase, app identity, production signing and the GitHub updater. "
 }
