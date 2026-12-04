@@ -1,5 +1,5 @@
 name: Build and publish Imposed Entertainment
-# Rebuild production from the latest merged Imposed Entertainment source (2.0.4 candidate).
+# Rebuild production from the latest merged Imposed Entertainment source (2.0.5 candidate).
 # Trigger production build with the configured Imposed ID publishable key.
 
 on:
@@ -12,7 +12,7 @@ on:
       release_notes:
         description: Notes shown in the in-app update prompt
         required: false
-        default: "Native Stardust-style Android distribution workspace; release territories persist through offline drafts and are enforced in DDEX TestMessage previews; live DSP transport and advanced MEAD parity are not claimed."
+        default: ""
         type: string
 
 permissions:
