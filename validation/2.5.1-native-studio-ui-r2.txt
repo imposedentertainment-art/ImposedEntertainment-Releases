@@ -1,0 +1,1 @@
+Re-run private source validation after studio menu styling was added. No application source code.
