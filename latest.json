@@ -1,8 +1,8 @@
 {
-  "version": "2.0.5",
-  "versionCode": 27,
+  "version": "2.0.6",
+  "versionCode": 28,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.0.5/ImposedEntertainment-2.0.5.apk",
-  "sha256": "cb8f0dba349e2e5651260ab961894274c90673613428d584fe5cf3a655ae9cbd",
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.0.6/ImposedEntertainment-2.0.6.apk",
+  "sha256": "e03f015b60feb95ba2107c3929a79c94049899d1667b58472479fa9f998dc54d",
   "releaseNotes": "# Imposed Entertainment 2.0.5 Private label-to-artist workspace only. Removes guest/listener access and public streaming; anonymous catalogue and audio-stream access are disabled. Tightens artist-tier access for documents, memberships and temporary staff grants, and lets verified label Staff create private release drafts. Polishes small-screen safe areas, animated dashboard metrics and transitions, simplifies Operations to Delivery, Tasks, Royalties and Files, and makes GitHub in-app updates clearer with installed version and release notes. Keeps Imposed ID, private IE Supabase, app identity, production signing and the GitHub updater. "
 }
