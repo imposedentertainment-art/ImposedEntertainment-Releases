@@ -1,8 +1,8 @@
 {
-  "version": "2.5.0",
-  "versionCode": 38,
+  "version": "2.5.1",
+  "versionCode": 39,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.5.0/ImposedEntertainment-2.5.0.apk",
-  "sha256": "5b3895753c2da5047875b5e90243d7182ff078619ea0222a790e7d905aba14fa",
-  "releaseNotes": "# 2.5.0 — Workspace reliability and studio refinement - Prevent out-of-order workspace refreshes from replacing the latest selection. - Revalidate retained workspace access against the newest Imposed ID access snapshot. - Clear private workspace data and invalidate outstanding requests on sign-out. - Distinguish notification loading failures from an empty notification inbox. - Identify when a failed refresh leaves previously loaded data visible. - Improve offline draft sync state, retain actionable failure details and persist artwork upload progress to avoid duplicate uploads on retry. - Harden offline draft storage identifiers while preserving existing saved drafts. - Clean up partial artwo"
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.5.1/ImposedEntertainment-2.5.1.apk",
+  "sha256": "2013ce953c3bfd7436029ddbb7fa9f99fa6b39000ad6490e25fbc5440db895de",
+  "releaseNotes": "# 2.5.1 — Native studio interface - Replace browser-like alert pop-ups throughout the Android studio with a unified, responsive, branded in-app dialog surface. - Add consistent studio identity, clear close affordances, layered surfaces, controlled spacing and dedicated action footers to release creation, artist and group management, task and royalty workflows, distribution settings, release decisions, audio-master entry and search. - Keep dialog content scrollable and width-constrained for phones and tablets without changing the underlying permissions or data workflows. - Preserve all existing release, distribution, identity, update and signing behavior. # 2.5.0 — Workspace reliability and s"
 }
