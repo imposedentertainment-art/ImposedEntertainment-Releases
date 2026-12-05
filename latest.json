@@ -1,8 +1,8 @@
 {
-  "version": "2.2.4",
-  "versionCode": 34,
+  "version": "2.3.0",
+  "versionCode": 35,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.2.4/ImposedEntertainment-2.2.4.apk",
-  "sha256": "fab241757b755ef87853a66b1ad7aa710c96d26238f19b9158b3497ef929d9fb",
-  "releaseNotes": "## 2.2.4 — Reliable update notes and shortcut icon - Fixes current-version release notes failing to load by reading the latest published manifest first, avoiding an unnecessary GitHub Releases API dependency for the current release. - Keeps historical release notes available through their version tag when the installed version is older. - Adds a retry action when current-version release notes cannot be retrieved. - Improves the standalone launcher updater layout and release-notes presentation. - Adds a dedicated purple update icon to the Android Check updates home-screen shortcut. - Preserves the signed-in requirement for the in-app Updates page, production package ID and signing identity. #"
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.3.0/ImposedEntertainment-2.3.0.apk",
+  "sha256": "2411d5041a0143dc41a18b4c2d23347ccf86d33ac54ea12238b932d1f2c681c3",
+  "releaseNotes": "## 2.3.0 — Role-aware label search and workspace refinement - Adds global search to the Staff and Owner label workspace only, covering the current label's artists, groups, releases and tasks. - Keeps global search completely unavailable in Artist workspaces and denies unknown, pending and standard User tiers by default. - Makes search results actionable: releases open directly, artist/group results return to People, and task results open Operations. - Limits search to records already loaded for the active label workspace; it does not expose cross-label or private account discovery. - Adds automated role-policy regression tests for Owner, Staff, Artist, User and unknown tiers. - Preserves Rou"
 }
