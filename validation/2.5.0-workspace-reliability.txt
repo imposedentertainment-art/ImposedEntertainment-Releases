@@ -8,3 +8,5 @@ Validate persisted artwork upload recovery from the latest private source revisi
 Final pre-merge source includes persisted artwork upload paths and territory conflict validation.
 
 Fix Compose private-helper visibility and run final build/tests.
+
+Validate credential clearing and navigation reset on sign-out.
