@@ -1,8 +1,8 @@
 {
-  "version": "2.1.0",
-  "versionCode": 29,
+  "version": "2.2.0",
+  "versionCode": 30,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.1.0/ImposedEntertainment-2.1.0.apk",
-  "sha256": "f7b63409fb57a8244e481f90f4cab3c5a19d5f8f797c90cb06abd58eefbf1ba4",
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.2.0/ImposedEntertainment-2.2.0.apk",
+  "sha256": "e834dc275445511fb730ac73fa980c91f274092769d9054aa66dce195445ff9a",
   "releaseNotes": "# Imposed Entertainment 2.1.0 Major label-workflow and RouteNote-readiness release. - Aligns the distribution workflow with RouteNote as the single selected distributor. - Adds a RouteNote-specific release preflight policy and regression tests for standard stereo audio, artwork, identifiers, metadata, artist credits, publishing details and moderation-sensitive fields. - Documents the RouteNote dashboard hand-off and the separation between label approval, RouteNote submission, RouteNote moderation and confirmed store delivery. - UPC and ISRC remain optional before RouteNote submission: existing valid codes are preserved, while blank values are left for RouteNote to generate. - Keeps private p"
 }
