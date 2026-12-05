@@ -1,8 +1,6 @@
 name: Validate private Android source
 # SDK package ID follows the public release builder's verified Android 37 setup.
 on:
-  push:
-    branches: [diagnostics/hosted-runner-smoke]
   workflow_dispatch:
     inputs:
       source_ref:
@@ -72,7 +70,7 @@ jobs:
           retention-days: 7
   compose-ui-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Download private source
         env:
@@ -107,6 +105,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.9.2"
+      - name: Enable KVM for Android Emulator
+        run: |
+          set -euo pipefail
+          if [[ -e /dev/kvm ]]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          else
+            echo "No /dev/kvm device is available; emulator runner will use its detected fallback."
+          fi
       - name: Run Compose UI tests on API 36
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -114,6 +122,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           cores: 4
+          emulator-boot-timeout: 600
           disable-animations: true
           working-directory: source/android
           script: gradle --no-daemon --max-workers=2 :app:connectedDebugAndroidTest
