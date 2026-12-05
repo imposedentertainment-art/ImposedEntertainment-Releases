@@ -1,8 +1,8 @@
 {
-  "version": "2.2.3",
-  "versionCode": 33,
+  "version": "2.2.4",
+  "versionCode": 34,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.2.3/ImposedEntertainment-2.2.3.apk",
-  "sha256": "fb448375bfa38ce79f25bd006af187e4490b376e33f56391c9867edbad9de9b0",
-  "releaseNotes": "2.2.3 — Release notes in update screens\n- Removes the separate Release notes launcher shortcut; launcher menu now has only Check updates.\n- Shows release notes immediately when an update is available after checking.\n- Adds an expandable release-notes section for the installed version in both the signed-in Updates screen and launcher updater.\n- Loads historical notes from the matching published GitHub release tag.\n- Keeps the in-app Updates page behind sign-in and preserves checksum, package and signing-certificate verification."
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.2.4/ImposedEntertainment-2.2.4.apk",
+  "sha256": "fab241757b755ef87853a66b1ad7aa710c96d26238f19b9158b3497ef929d9fb",
+  "releaseNotes": "## 2.2.4 — Reliable update notes and shortcut icon - Fixes current-version release notes failing to load by reading the latest published manifest first, avoiding an unnecessary GitHub Releases API dependency for the current release. - Keeps historical release notes available through their version tag when the installed version is older. - Adds a retry action when current-version release notes cannot be retrieved. - Improves the standalone launcher updater layout and release-notes presentation. - Adds a dedicated purple update icon to the Android Check updates home-screen shortcut. - Preserves the signed-in requirement for the in-app Updates page, production package ID and signing identity. #"
 }
