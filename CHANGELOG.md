@@ -1,5 +1,14 @@
 # Android release notes
 
+## 2.2.3 — Launcher updater and release notes
+
+- Keeps a single **Check updates** launcher shortcut; removes the separate Release notes shortcut.
+- Shows release notes immediately when a newer production version is found.
+- Adds expandable release notes for the installed version in both the launcher updater and signed-in Updates screen.
+- Preserves the signed-in requirement for the in-app Updates page.
+- Retains HTTPS source validation, APK SHA-256 verification, package identity checks and signing-certificate verification.
+- Keeps the existing production package ID and signing identity.
+
 ## 2.0.6 — 5 December 2026
 
 - Corrects the production Android version to 2.0.6 / version code 28.
