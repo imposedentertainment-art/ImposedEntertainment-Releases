@@ -5,3 +5,5 @@
 - Source repository: `imposedentertainment-art/imposed-entertainment`
 - Source merge commit: `801fa46959a1122b7c1ec0e37fb04b442058a573`
 - Request: build and verify the merged production source using the existing production signing identity.
+
+- Compile correction merged: `6f8b7a02536601fe6bd083e4d5cdee3316c3904f`
