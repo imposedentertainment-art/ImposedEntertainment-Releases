@@ -1,5 +1,5 @@
 name: Build and publish Imposed Entertainment
-# Rebuild production from the latest merged Imposed Entertainment source (2.0.5 candidate).
+# Rebuild production from the latest merged Imposed Entertainment source on main.
 # Trigger production build with the configured Imposed ID publishable key.
 
 on:
