@@ -226,7 +226,7 @@ jobs:
           echo "certificate_sha256=$CERT_SHA256" >> "$GITHUB_OUTPUT"
           echo "Persistent signing identity validated."
           
-      - name: Run tests and build APK
+      - name: Build production APK (validation already passed in source CI)
         if: ${{ steps.gate.outputs.should_build == 'true' }}
         id: build
         working-directory: source/android
@@ -238,30 +238,6 @@ jobs:
           IMPOSED_ID_PUBLISHABLE_KEY: ${{ secrets.IMPOSED_ID_PUBLISHABLE_KEY }}
         run: |
           set -euo pipefail
-          gradle --no-daemon --max-workers=2 --console=plain :app:testDebugUnitTest
-          python3 - <<'PY'
-          from pathlib import Path
-          from xml.etree import ElementTree as ET
-          import sys
-
-          reports = sorted(Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
-          if not reports:
-              raise SystemExit("No JUnit XML reports were produced by testDebugUnitTest.")
-          totals = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
-          for report in reports:
-              root = ET.parse(report).getroot()
-              suites = [root] if root.tag == "testsuite" else root.findall(".//testsuite")
-              for suite in suites:
-                  for key in totals:
-                      totals[key] += int(suite.attrib.get(key, "0"))
-          passed = totals["tests"] - totals["failures"] - totals["errors"] - totals["skipped"]
-          print(
-              f"Unit tests: {passed}/{totals['tests']} passed "
-              f"({totals['skipped']} skipped, {totals['failures']} failures, {totals['errors']} errors)."
-          )
-          if totals["tests"] == 0 or totals["failures"] or totals["errors"]:
-              sys.exit(1)
-          PY
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           test -n "$ANDROID_KEY_ALIAS"
           test -n "$ANDROID_KEY_PASSWORD"
