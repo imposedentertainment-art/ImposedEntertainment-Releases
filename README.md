@@ -19,7 +19,7 @@ The private source repository's `main` branch is the only release source. The ho
 
 There is no preview release channel. Feature branches are not published to this repository.
 
-For 2.4.0, the private source was also validated on the isolated hosted Android runner with JVM unit tests, compact-screen Compose UI tests and debug APK assembly. The production publisher separately verifies package identity, version, persistent signing certificate, APK alignment and the downloaded APK checksum before updating the manifest.
+For every production release, the private source is validated on the isolated hosted Android runner with JVM unit tests, compact-screen Compose UI tests and debug APK assembly. The production publisher separately verifies package identity, version, persistent signing certificate, APK alignment and the downloaded APK checksum before updating the manifest.
 
 A successful workflow status alone does not mean an APK was built: the production build, unit-test, signing, package and checksum-verification steps must all complete, and the APK must appear as a release asset before a version is considered published.
 
