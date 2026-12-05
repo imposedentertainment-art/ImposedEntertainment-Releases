@@ -2,12 +2,14 @@ name: Validate private Android source
 # Manual-only CI bridge: private source is extracted on an ephemeral runner; only the APK artifact is uploaded.
 # SDK package ID follows the public release builder's verified Android 37 setup.
 on:
+  push:
+    branches: [diagnostics/hosted-runner-smoke]
   workflow_dispatch:
     inputs:
       source_ref:
         description: Private source branch, tag, or commit
         required: true
-        default: main
+        default: feature/2.4.0-studio-ui-overhaul
         type: string
 permissions:
   contents: read
