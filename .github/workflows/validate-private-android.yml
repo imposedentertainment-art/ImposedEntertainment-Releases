@@ -107,15 +107,19 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.9.2"
-      - name: Enable KVM for Android Emulator
+      - name: Enable KVM or configure Android Emulator TCG fallback
         run: |
           set -euo pipefail
           if [[ -e /dev/kvm ]]; then
             echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
             sudo udevadm control --reload-rules
             sudo udevadm trigger --name-match=kvm
+          fi
+          if [[ -r /dev/kvm && -w /dev/kvm ]]; then
+            echo "KVM is available to the runner."
           else
-            echo "No /dev/kvm device is available; emulator runner will use its detected fallback."
+            echo "KVM is unavailable; explicitly enabling Android Emulator TCG software emulation."
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
           fi
       - name: Run Compose UI tests on API 36
         uses: reactivecircus/android-emulator-runner@v2
@@ -125,6 +129,7 @@ jobs:
           profile: pixel_2
           cores: 4
           emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           disable-animations: true
           working-directory: source/android
           script: gradle --no-daemon --max-workers=2 :app:connectedDebugAndroidTest
