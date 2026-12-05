@@ -1,6 +1,7 @@
 name: Build and publish Imposed Entertainment
 # Rebuild production from the latest merged Imposed Entertainment source on main.
 # Trigger production build with the configured Imposed ID publishable key.
+# Private-source unit and emulator UI validation is run through the hosted validation bridge before publication.
 
 on:
   push:
