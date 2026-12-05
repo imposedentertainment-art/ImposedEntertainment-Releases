@@ -1,0 +1,10 @@
+name: Hosted runner diagnostic
+on:
+  push:
+    branches: [diagnostics/hosted-runner-smoke]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Runner allocation probe
+        run: echo "Hosted runner allocation works in the public releases repository."
