@@ -1,5 +1,15 @@
 # Android release notes
 
+## 2.0.6 — 5 December 2026
+
+- Corrects the production Android version to 2.0.6 / version code 28.
+- Retains the existing production package ID and signing identity.
+- Restores the signed production release workflow and publishes the APK through the public release repository.
+- Removes debug APK uploads from Android validation so preview artifacts are not mistaken for production updates.
+- Keeps Imposed Entertainment strictly label-to-artist, with no guest/listener mode or public streaming.
+
+This is a production maintenance release; it does not introduce new label-workspace functionality.
+
 ## 1.1.0 — 2 December 2026
 
 - Opens verified Owner, Staff and Artist workspaces directly after sign-in.
