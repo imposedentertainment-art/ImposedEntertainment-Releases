@@ -1,0 +1,7 @@
+# Production build request
+
+- Version: 2.2.4
+- Version code: 34
+- Source repository: `imposedentertainment-art/imposed-entertainment`
+- Source merge commit: `801fa46959a1122b7c1ec0e37fb04b442058a573`
+- Request: build and verify the merged production source using the existing production signing identity.
