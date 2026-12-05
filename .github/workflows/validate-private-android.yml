@@ -22,7 +22,7 @@ jobs:
       - name: Download private source
         env:
           SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
-          SOURCE_REF: ${{ github.event.inputs.source_ref || 'fix/android-sdk-platform-package' }}
+          SOURCE_REF: ${{ github.event.inputs.source_ref || 'main' }}
         run: |
           set -euo pipefail
           test -n "$SOURCE_TOKEN"
@@ -76,7 +76,7 @@ jobs:
       - name: Download private source
         env:
           SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
-          SOURCE_REF: ${{ github.event.inputs.source_ref || 'fix/android-sdk-platform-package' }}
+          SOURCE_REF: ${{ github.event.inputs.source_ref || 'main' }}
         run: |
           set -euo pipefail
           test -n "$SOURCE_TOKEN"
