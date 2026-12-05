@@ -1,0 +1,112 @@
+name: Validate private Android source
+on:
+  push:
+    branches: [diagnostics/hosted-runner-smoke]
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Private source branch, tag, or commit
+        required: true
+        default: fix/android-sdk-platform-package
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: private-android-validation-${{ github.run_id }}
+  cancel-in-progress: false
+jobs:
+  unit-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Download private source
+        env:
+          SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
+          SOURCE_REF: ${{ github.event.inputs.source_ref || 'fix/android-sdk-platform-package' }}
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_TOKEN"
+          mkdir -p source
+          curl --fail --silent --show-error --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $SOURCE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/imposedentertainment-art/imposed-entertainment/tarball/$SOURCE_REF" \
+            | tar -xz --strip-components=1 -C source
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+          test -f "$ANDROID_HOME/platforms/android-37/android.jar"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.2"
+      - name: Run unit tests
+        working-directory: source/android
+        env:
+          IMPOSED_ID_PUBLISHABLE_KEY: ${{ secrets.IMPOSED_ID_PUBLISHABLE_KEY }}
+        run: gradle --no-daemon --max-workers=2 :app:testDebugUnitTest
+      - name: Assemble debug APK
+        working-directory: source/android
+        env:
+          IMPOSED_ID_PUBLISHABLE_KEY: ${{ secrets.IMPOSED_ID_PUBLISHABLE_KEY }}
+        run: gradle --no-daemon --max-workers=2 :app:assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImposedEntertainment-validation-debug
+          path: source/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+  compose-ui-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Download private source
+        env:
+          SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
+          SOURCE_REF: ${{ github.event.inputs.source_ref || 'fix/android-sdk-platform-package' }}
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_TOKEN"
+          mkdir -p source
+          curl --fail --silent --show-error --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $SOURCE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/imposedentertainment-art/imposed-entertainment/tarball/$SOURCE_REF" \
+            | tar -xz --strip-components=1 -C source
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+          test -f "$ANDROID_HOME/platforms/android-37/android.jar"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.2"
+      - name: Run Compose UI tests on API 36
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          profile: pixel_2
+          cores: 4
+          disable-animations: true
+          working-directory: source/android
+          script: gradle --no-daemon --max-workers=2 :app:connectedDebugAndroidTest
