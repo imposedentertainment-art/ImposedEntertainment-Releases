@@ -4,7 +4,15 @@ Official public Android release channel for Imposed Entertainment.
 
 ## Current production release
 
-**Imposed Entertainment 3.0.0** is the current production release. It introduces the liquid-glass studio UI and Imposed Community. User-tier accounts can discover profiles, like and comment; music playback remains unavailable.
+**Imposed Entertainment 3.2.0** (version code **43**) is the current production release.
+
+### 3.2.0 highlights
+- Social usernames now use the canonical username from Imposed ID instead of a generated local identifier.
+- Owner and Staff accounts have Feed, Discover and Profile navigation in Imposed Community.
+- Owner and Staff can customise their personal biography, profile photo and banner.
+- Canonical usernames, account tiers and store-facing artist/group identities remain controlled by their authoritative systems.
+- Artist accounts retain their artist-facing workspace and profile identity.
+- User-tier social feed, discovery, likes and comments remain marked Coming Soon while a separate social storage provider is evaluated.
 
 The signed Android APK is published as a GitHub Release asset. The in-app updater reads [latest.json](./latest.json).
 
@@ -15,7 +23,9 @@ The signed Android APK is published as a GitHub Release asset. The in-app update
 
 ## Installation
 
-Download the latest signed production APK from [Releases](../../releases). Install it on Android and approve the system installation prompt.
+[Download Imposed Entertainment 3.2.0 for Android](https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v3.2.0/ImposedEntertainment-3.2.0.apk)
+
+Install it on Android and approve the system installation prompt.
 
 The first production installation may require removing an earlier preview-package build first. Preview builds use a different Android package identity and cannot update the production app.
 
