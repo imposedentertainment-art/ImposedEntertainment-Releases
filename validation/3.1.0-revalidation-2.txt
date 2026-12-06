@@ -1,2 +1,3 @@
 Latest private source now includes the social RLS pause migration and repository-level tier guards.
 Revalidate latest 3.1 Android source after test fix, home cleanup, genre pills, functional search, role-gated uploads and paginated social feed/discovery.
+Latest source head: 8778eb004171f3007aa96a158ed27a7d26f32f64. Includes compile fixes, profile-scoped feed queries, private social bucket migration and regression coverage.
