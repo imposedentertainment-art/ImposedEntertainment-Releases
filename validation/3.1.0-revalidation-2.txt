@@ -23,3 +23,5 @@ Latest private PR head for full validation: 67985be40fae756ac25f3e4f0d55338feffc
 Latest private source head for revalidation: 67985be40fae756ac25f3e4f0d55338feffc8491. Includes account-scoped SECURITY DEFINER block relationship checks and SQL regression assertions to prevent querying third-party block relationships.
 
 Revalidate the exact current private branch tip: bac9987f29b414ff1bd8110691b8b9e9fe283934. This run must include the latest social privacy hardening and SQL test changes.
+
+Exact private source tip after block-helper privilege regression tests: 87e653e3fcdcc036d7e94de589f334abf731e496. Re-run Android unit tests, debug APK assembly, and Compose UI tests for this source.
