@@ -15,8 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Check out validation bridge
-        uses: actions/checkout@v4
       - name: Download matching private source
         env:
           SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
