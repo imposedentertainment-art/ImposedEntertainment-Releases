@@ -1,1 +1,2 @@
 feature/3.1-user-community-coming-soon
+# Revalidate latest private branch including RLS and repository tier guards
