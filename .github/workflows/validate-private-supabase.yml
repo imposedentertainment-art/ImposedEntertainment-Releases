@@ -1,0 +1,50 @@
+name: Validate private Supabase functions
+
+on:
+  push:
+    branches: ["feature/**"]
+    paths:
+      - "build-requests/**"
+      - ".github/workflows/validate-private-supabase.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  edge-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out validation bridge
+        uses: actions/checkout@v4
+      - name: Download matching private source
+        env:
+          SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
+          SOURCE_REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_TOKEN"
+          mkdir -p source
+          curl --fail --silent --show-error --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $SOURCE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/imposedentertainment-art/imposed-entertainment/tarball/$SOURCE_REF" \
+            | tar -xz --strip-components=1 -C source
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Imposed Entertainment Edge Functions
+        working-directory: source
+        run: |
+          deno check supabase/functions/ie-auth-bridge/index.ts
+          deno check supabase/functions/ie-identity-sync/index.ts
+          deno check supabase/functions/ie-management/index.ts
+          deno check supabase/functions/ie-access/index.ts
+      - name: Test canonical identity and social profile contracts
+        working-directory: source
+        run: |
+          deno test --allow-env supabase/functions/ie-identity-sync/tier_lookup_test.ts
+          deno test supabase/functions/_shared/social_profile_test.ts
+          deno test supabase/functions/_shared/artist_permissions_test.ts
