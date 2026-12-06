@@ -1,9 +1,8 @@
 {
-  "version": "3.0.0",
-  "versionCode": 40,
+  "version": "3.1.0",
+  "versionCode": 41,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v3.0.0/ImposedEntertainment-3.0.0.apk",
-  "sha256": "5fd464ed3b35f744c928750a367474f9489d62c61b226206462288e01f3a4c04",
-  "releaseNotes": "# Imposed Entertainment 3.0.0 ## A new community experience - Rebuilt the app's visual language around colourful liquid-glass surfaces, layered gradients, softer borders and more spacious layouts. - Added Imposed Community for verified Imposed ID user accounts. - Added a social feed where artist, staff and owner accounts can publish text and image posts. - Community users can like and comment. Music streaming and song playback remain unavailable. - Added public community profiles for artists, staff and owners, with artist profile details and store-facing identity protection. - Added a dedicated social-media storage bucket within the existing Supabase Storage service. ## Studio improvements -"
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v3.1.0/ImposedEntertainment-3.1.0.apk",
+  "sha256": "fefa563431997b507ca448943c178e6fa0cbde10afe5bbabd00b0bca02973b06",
+  "releaseNotes": "# Imposed Entertainment 3.1.0 ## Community rollout - Standard User accounts now see a polished Coming Soon experience instead of an active social feed, discovery surface, likes or comments. - User community functionality is paused while a dedicated media-storage provider is evaluated. - User-tier access to social profiles, posts, likes and comments is also restricted by IE database policies; Artist, Staff and Owner access remains verified and role-scoped. - The IE management Edge Function now rejects User-tier social-profile provisioning while the community is Coming Soon. - Added a canonical Imposed ID profile-management handoff for every account tier. - Removed duplicate Artists and Groups"
 }
-
