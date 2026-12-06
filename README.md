@@ -2,6 +2,8 @@
 
 Official public Android release channel for Imposed Entertainment.
 
+<!-- Production build check for private source version 3.2.1. -->
+
 ## Current production release
 
 **Imposed Entertainment 3.2.0** (version code **43**) is the current production release.
