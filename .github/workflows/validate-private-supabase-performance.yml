@@ -1,0 +1,145 @@
+name: Validate private Supabase performance migrations
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Private source branch, tag, or commit containing the migration(s)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  postgres-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ie_migration_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ie_migration_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Download private source
+        env:
+          SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
+          SOURCE_REF: ${{ inputs.source_ref }}
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_TOKEN"
+          mkdir -p source
+          curl --fail --silent --show-error --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $SOURCE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/imposedentertainment-art/imposed-entertainment/tarball/$SOURCE_REF" \
+            | tar -xz --strip-components=1 -C source
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Prepare isolated PostgreSQL fixtures
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d ie_migration_test -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE SCHEMA auth;
+          CREATE SCHEMA ie_private;
+
+          CREATE FUNCTION auth.uid() RETURNS uuid
+            LANGUAGE sql STABLE AS $$ SELECT NULL::uuid $$;
+          CREATE FUNCTION ie_private.current_tier() RETURNS text
+            LANGUAGE sql STABLE AS $$ SELECT 'staff'::text $$;
+          CREATE FUNCTION ie_private.can_manage_artist(uuid) RETURNS boolean
+            LANGUAGE sql STABLE AS $$ SELECT true $$;
+
+          CREATE TABLE public.ie_artists (
+            id uuid PRIMARY KEY
+          );
+          CREATE TABLE public.ie_artist_management_grants (
+            artist_id uuid,
+            staff_user_id uuid,
+            scope text,
+            consumed_at timestamptz,
+            revoked_at timestamptz,
+            expires_at timestamptz
+          );
+          CREATE TABLE public.ie_releases (
+            created_by uuid,
+            status text,
+            visibility text,
+            primary_artist_id uuid,
+            label_id uuid
+          );
+
+          CREATE TABLE public.ie_distribution_import_items (
+            id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            batch_id uuid NOT NULL,
+            source_row_number integer NOT NULL,
+            CONSTRAINT ie_distribution_import_items_batch_id_source_row_number_key
+              UNIQUE (batch_id, source_row_number)
+          );
+          CREATE INDEX ie_distribution_import_items_batch_idx
+            ON public.ie_distribution_import_items (batch_id, source_row_number);
+
+          CREATE TABLE public.ie_release_tracks (
+            id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            release_id uuid NOT NULL,
+            disc_number integer NOT NULL,
+            track_number integer NOT NULL,
+            CONSTRAINT ie_release_tracks_release_id_disc_number_track_number_key
+              UNIQUE (release_id, disc_number, track_number)
+          );
+          CREATE INDEX ie_release_tracks_release_idx
+            ON public.ie_release_tracks (release_id, disc_number, track_number);
+
+          CREATE TABLE public.ie_user_playlist_tracks (
+            id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            playlist_id uuid NOT NULL,
+            "position" integer NOT NULL,
+            CONSTRAINT ie_user_playlist_tracks_playlist_id_position_key
+              UNIQUE (playlist_id, "position")
+          );
+          CREATE INDEX ie_user_playlist_tracks_playlist_position_idx
+            ON public.ie_user_playlist_tracks (playlist_id, "position");
+          SQL
+      - name: Apply available performance migrations
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          applied=0
+          for migration in \
+            source/supabase/migrations/20261206150000_ie_rls_auth_uid_initplan_optimisation.sql \
+            source/supabase/migrations/20261206160000_ie_drop_duplicate_import_items_index.sql; do
+            if [[ -f "$migration" ]]; then
+              echo "Applying $migration"
+              psql -h localhost -U postgres -d ie_migration_test -v ON_ERROR_STOP=1 -f "$migration"
+              applied=1
+            fi
+          done
+          test "$applied" -eq 1
+      - name: Run SQL regression tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          ran=0
+          for test_file in \
+            source/supabase/tests/ie_rls_auth_uid_initplan.test.sql \
+            source/supabase/tests/ie_duplicate_import_items_index.test.sql; do
+            if [[ -f "$test_file" ]]; then
+              echo "Running $test_file"
+              psql -h localhost -U postgres -d ie_migration_test -v ON_ERROR_STOP=1 -f "$test_file"
+              ran=1
+            fi
+          done
+          test "$ran" -eq 1
