@@ -1,0 +1,53 @@
+name: Validate private Edge Functions
+# Public-hosted CI bridge for private Imposed Entertainment backend source.
+# Only test output is retained; application source remains in the private repository.
+on:
+  push:
+    branches: [ 'feature/**' ]
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Private source branch, tag, or commit
+        required: true
+        default: main
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: private-edge-validation-${{ github.run_id }}
+  cancel-in-progress: false
+jobs:
+  deno-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download private source
+        env:
+          SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
+          SOURCE_REF: ${{ github.event.inputs.source_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_TOKEN"
+          mkdir -p source
+          curl --fail --silent --show-error --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $SOURCE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/imposedentertainment-art/imposed-entertainment/tarball/$SOURCE_REF" \
+            | tar -xz --strip-components=1 -C source
+      - name: Set up Deno 2
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run ERN builder regression tests
+        working-directory: source/supabase/functions/ie-distribution
+        run: deno test
+      - name: Run strict ISO date regression tests
+        working-directory: source
+        run: deno test supabase/functions/_shared/iso_date_test.ts
+      - name: Type-check distribution Edge Function
+        working-directory: source/supabase/functions/ie-distribution
+        run: deno check index.ts
+      - name: Type-check management Edge Function
+        working-directory: source/supabase/functions/ie-management
+        run: deno check index.ts
