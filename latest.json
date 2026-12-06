@@ -1,8 +1,8 @@
 {
-  "version": "3.1.1",
-  "versionCode": 42,
+  "version": "3.2.0",
+  "versionCode": 43,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v3.1.1/ImposedEntertainment-3.1.1.apk",
-  "sha256": "718d1ff1ba0bca6093b459360a308d734ec8494622be8980a935e90f6a6239af",
-  "releaseNotes": "# Imposed Entertainment 3.1.1 ## Maintenance and interface polish - Refined the workspace Home, People and search surfaces with a consistent Liquid Glass treatment. - Rebuilt global search with clearer hierarchy, compact category filters, distinct result types and improved empty states. - Preserved the Home navigation model: Artists, Groups and Operations remain in the navigation rather than duplicated as dashboard shortcuts. - Preserved the scrolling Home hero so it moves out of view with the page. - Kept artist stage names and group names locked as store-facing identities. - Retained confirmed group deletion while preserving historical release and merchandise references. - Kept the existin"
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v3.2.0/ImposedEntertainment-3.2.0.apk",
+  "sha256": "5c1dd28ec54e54567610041b6031ff72b54be0c1a55bc15fe165c20739956c7f",
+  "releaseNotes": "# Imposed Entertainment 3.2.0 ## Canonical identity and personal profile improvements - Social usernames now come from the canonical Imposed ID profile rather than a generated local UUID-based value. - The authentication bridge reads the username from the signed-in user's canonical Imposed ID profile and synchronises it to the IE identity link. - Existing generated social usernames are corrected when the canonical identity is synchronised. - Owner and Staff accounts now have Feed, Discover and Profile navigation in Imposed Community. - Owner and Staff can customise their personal biography, profile photo and banner. - Personal profile edits cannot change the canonical username, account tier,"
 }
