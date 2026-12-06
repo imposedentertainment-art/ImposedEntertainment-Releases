@@ -1,0 +1,1 @@
+Production build requested for Imposed Entertainment source main at merge commit 3fad3da8105c05e65bdf36157e9c49f909afbce6. Target release: 3.2.2 (version code 45). The production workflow validates the persistent signing certificate, builds the release APK, verifies package/version/alignment/signature, publishes the APK, and updates latest.json.
