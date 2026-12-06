@@ -1,1 +1,1 @@
-Temporary CI bridge trigger for private source ref feature/validate-reliability-audit-39-r5 at 1c8180dd81a9dd400b0e1c2f13ed0db37dc0e807. No application source or credentials.
+Temporary CI bridge trigger for private source ref feature/validate-reliability-audit-39-r6 at b776561344f04fe15ff854b9ca6668c2d4198135. No application source or credentials.
