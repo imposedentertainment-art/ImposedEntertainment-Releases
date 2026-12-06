@@ -27,3 +27,5 @@ Revalidate the exact current private branch tip: bac9987f29b414ff1bd8110691b8b9e
 Exact private source tip after block-helper privilege regression tests: 87e653e3fcdcc036d7e94de589f334abf731e496. Re-run Android unit tests, debug APK assembly, and Compose UI tests for this source.
 
 Validate private source branch feature/3.1-social-block-privacy. This is a clean follow-up from main containing only account-scoped social block helper privacy hardening and SQL regression assertions.
+
+Updated private source head for final validation: fe874f531a5f137a80b3c0a8c1b9f7f1d2cf46c4. SQL tests now assert the exact caller-identity guards, not merely the presence of auth.uid().
