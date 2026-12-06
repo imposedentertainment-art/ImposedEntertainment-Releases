@@ -6,3 +6,4 @@
   "sha256": "5fd464ed3b35f744c928750a367474f9489d62c61b226206462288e01f3a4c04",
   "releaseNotes": "# Imposed Entertainment 3.0.0 ## A new community experience - Rebuilt the app's visual language around colourful liquid-glass surfaces, layered gradients, softer borders and more spacious layouts. - Added Imposed Community for verified Imposed ID user accounts. - Added a social feed where artist, staff and owner accounts can publish text and image posts. - Community users can like and comment. Music streaming and song playback remain unavailable. - Added public community profiles for artists, staff and owners, with artist profile details and store-facing identity protection. - Added a dedicated social-media storage bucket within the existing Supabase Storage service. ## Studio improvements -"
 }
+
