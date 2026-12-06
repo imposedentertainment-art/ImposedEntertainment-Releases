@@ -14,3 +14,4 @@ Latest private source head after comment-reporting completion: 068a0f505442b4f5e
 Latest private source head after moderation-context improvements: f7f98e9484fddc22f9945275bf59894b2a0d3daf. Report records now preserve a bounded snapshot of reported post/comment content for moderator review.
 Latest private source head after report snapshot hardening: ae8da58c00063e66602fdfa410aa38308054b44b. The database now verifies that stored post/comment snapshots match the source content, preventing forged moderation context.
 Latest private source head after social notifications: bbd30629f585bdb3542359ee57f3608e12c63ffb. Adds secured database triggers for notifications on likes, comments and follows, integrated with the existing notification centre.
+Latest private source head after block/mute controls: 12229bd14a095f7960d6bab07ba7f23903d11bdb. Adds account blocking and muting, with private SECURITY DEFINER checks enforcing feed visibility and interaction restrictions.
