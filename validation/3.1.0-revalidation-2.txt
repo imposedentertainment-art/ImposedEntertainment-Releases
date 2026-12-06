@@ -9,3 +9,4 @@ Latest private source head after privilege hardening: 9c7bdc741ef6b735b738bd9cb9
 Latest private source head after post-edit privilege tightening: e1bbd465e27e771d8ed83dd4717947df8c35473e. Only body and updated_at may be changed by authenticated post authors; author, media and creation metadata are not updateable.
 Latest private source head after profile timeline pagination: 6498f553f4dfd89b74a61c6055631cd528ef588c. Includes profile-specific pagination, along with the previous feed selection and database privilege fixes.
 Latest private source head after instrumentation-test assertion cleanup: fd0f3d2d2e89d02ef9aa964cb6e0c7e59e2cfecc. Corrects the zero-node assertion in the compact Home Compose test.
+Latest private source head after reporting/moderation work: 198ec019758f05af0c03584a256f4e60964e9a4f. Adds post reporting, RLS-protected report storage, and a Staff/Owner moderation queue.
