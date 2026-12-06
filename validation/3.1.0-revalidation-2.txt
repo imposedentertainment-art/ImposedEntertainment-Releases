@@ -17,3 +17,5 @@ Latest private source head after social notifications: bbd30629f585bdb3542359ee5
 Latest private source head after block/mute controls: 12229bd14a095f7960d6bab07ba7f23903d11bdb. Adds account blocking and muting, with private SECURITY DEFINER checks enforcing feed visibility and interaction restrictions.
 Latest private source head after profile block/mute refresh fix: 8b92470597da6e0f958eb8d6b3c40aa9d556cae1. Profile timelines now refresh or clear immediately when an account is blocked, unblocked, muted or unmuted.
 Latest private source head after follower/following profile lists: ab615396d72127eaeaa434c308d3deb06cf422a3. Adds follower/following counts and profile lists; profile block/mute refresh behavior is included.
+
+Latest private PR head for full validation: 67985be40fae756ac25f3e4f0d55338feffc8491. Revalidate all current Android and Supabase migration source, including reporting, staff/owner moderation queue, comment reporting, report snapshot validation, social notifications, block/mute controls, profile refresh handling, follower/following lists, selected feed-mode loading, and private social bucket assertions.
