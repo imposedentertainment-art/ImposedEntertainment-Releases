@@ -5,3 +5,4 @@ Latest private PR head: 360d7a81b7478c57bd423c1739d91e220dbe51a4. Includes nativ
 Latest private PR head: c37b305099edacac5e3d538c27dc4c844b1be431. Includes roster search/sort, Following feed, follow controls, optimistic likes, post/comment deletion and updated compact-home regression test.
 Latest private PR head: 7351906213bd034dac1ab74d2e842edd8c0fb636. Includes the corrected compact Home test and author-only post editing migration/UI.
 Latest private source head after audit fixes: d6ad6904f92a675abdedec5f80bab447d4acf6fa. Includes selected-feed-mode loading fix and corrected private social bucket assertion.
+Latest private source head after privilege hardening: 9c7bdc741ef6b735b738bd9cb99cbae4fe88679b. Includes full anon privilege revocation and expanded SQL privilege assertions.
