@@ -10,3 +10,4 @@ Latest private source head after post-edit privilege tightening: e1bbd465e27e771
 Latest private source head after profile timeline pagination: 6498f553f4dfd89b74a61c6055631cd528ef588c. Includes profile-specific pagination, along with the previous feed selection and database privilege fixes.
 Latest private source head after instrumentation-test assertion cleanup: fd0f3d2d2e89d02ef9aa964cb6e0c7e59e2cfecc. Corrects the zero-node assertion in the compact Home Compose test.
 Latest private source head after reporting/moderation work: 198ec019758f05af0c03584a256f4e60964e9a4f. Adds post reporting, RLS-protected report storage, and a Staff/Owner moderation queue.
+Latest private source head after comment-reporting completion: 068a0f505442b4f5ef7ead6e4f8116506eadb12e. The reporting flow now covers both posts and comments; the Staff/Owner queue can action or dismiss reports.
