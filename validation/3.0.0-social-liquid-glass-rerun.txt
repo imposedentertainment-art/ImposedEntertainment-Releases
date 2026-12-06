@@ -1,0 +1,2 @@
+Private source ref: feature/3.0.0-social-liquid-glass
+Validation only. No private application source is stored in this repository.
