@@ -1,8 +1,8 @@
 {
-  "version": "2.5.1",
-  "versionCode": 39,
+  "version": "3.0.0",
+  "versionCode": 40,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v2.5.1/ImposedEntertainment-2.5.1.apk",
-  "sha256": "2013ce953c3bfd7436029ddbb7fa9f99fa6b39000ad6490e25fbc5440db895de",
-  "releaseNotes": "# 2.5.1 — Native studio interface - Replace browser-like alert pop-ups throughout the Android studio with a unified, responsive, branded in-app dialog surface. - Add consistent studio identity, clear close affordances, layered surfaces, controlled spacing and dedicated action footers to release creation, artist and group management, task and royalty workflows, distribution settings, release decisions, audio-master entry and search. - Keep dialog content scrollable and width-constrained for phones and tablets without changing the underlying permissions or data workflows. - Preserve all existing release, distribution, identity, update and signing behavior. # 2.5.0 — Workspace reliability and s"
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v3.0.0/ImposedEntertainment-3.0.0.apk",
+  "sha256": "5fd464ed3b35f744c928750a367474f9489d62c61b226206462288e01f3a4c04",
+  "releaseNotes": "# Imposed Entertainment 3.0.0 ## A new community experience - Rebuilt the app's visual language around colourful liquid-glass surfaces, layered gradients, softer borders and more spacious layouts. - Added Imposed Community for verified Imposed ID user accounts. - Added a social feed where artist, staff and owner accounts can publish text and image posts. - Community users can like and comment. Music streaming and song playback remain unavailable. - Added public community profiles for artists, staff and owners, with artist profile details and store-facing identity protection. - Added a dedicated social-media storage bucket within the existing Supabase Storage service. ## Studio improvements -"
 }
