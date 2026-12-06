@@ -21,3 +21,5 @@ Latest private source head after follower/following profile lists: ab615396d7212
 Latest private PR head for full validation: 67985be40fae756ac25f3e4f0d55338feffc8491. Revalidate all current Android and Supabase migration source, including reporting, staff/owner moderation queue, comment reporting, report snapshot validation, social notifications, block/mute controls, profile refresh handling, follower/following lists, selected feed-mode loading, and private social bucket assertions.
 
 Latest private source head for revalidation: 67985be40fae756ac25f3e4f0d55338feffc8491. Includes account-scoped SECURITY DEFINER block relationship checks and SQL regression assertions to prevent querying third-party block relationships.
+
+Revalidate the exact current private branch tip: bac9987f29b414ff1bd8110691b8b9e9fe283934. This run must include the latest social privacy hardening and SQL test changes.
