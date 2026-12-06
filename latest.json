@@ -1,8 +1,8 @@
 {
-  "version": "3.1.0",
-  "versionCode": 41,
+  "version": "3.1.1",
+  "versionCode": 42,
   "minimumVersion": "1.0.0",
-  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v3.1.0/ImposedEntertainment-3.1.0.apk",
-  "sha256": "fefa563431997b507ca448943c178e6fa0cbde10afe5bbabd00b0bca02973b06",
-  "releaseNotes": "Imposed Entertainment 3.1.0\n\nUSER COMMUNITY\nStandard User accounts now see Coming Soon while a dedicated social-media storage provider is evaluated. Personal account and profile management remains available through Imposed ID for every tier.\n\nSOCIAL — ARTIST, STAFF & OWNER\nFor You and Following feeds; follower/following lists; paginated timelines; optimistic likes; post editing and deletion; comment deletion; post/comment reporting; Staff/Owner moderation queue; account blocking and muting; notifications for likes, comments and follows.\n\nSTUDIO\nCleaner Home screen; genre-pill onboarding; improved artist/group roster search and sorting; functional global-search filters with direct navigation; native release and task date pickers.\n\nSECURITY & PERFORMANCE\nPrivate social storage; database-enforced role and interaction policies; bounded image uploads; profile-specific pagination. Existing package identity, signing and in-app updater preserved."
+  "downloadUrl": "https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v3.1.1/ImposedEntertainment-3.1.1.apk",
+  "sha256": "718d1ff1ba0bca6093b459360a308d734ec8494622be8980a935e90f6a6239af",
+  "releaseNotes": "# Imposed Entertainment 3.1.1 ## Maintenance and interface polish - Refined the workspace Home, People and search surfaces with a consistent Liquid Glass treatment. - Rebuilt global search with clearer hierarchy, compact category filters, distinct result types and improved empty states. - Preserved the Home navigation model: Artists, Groups and Operations remain in the navigation rather than duplicated as dashboard shortcuts. - Preserved the scrolling Home hero so it moves out of view with the page. - Kept artist stage names and group names locked as store-facing identities. - Retained confirmed group deletion while preserving historical release and merchandise references. - Kept the existin"
 }
