@@ -1,6 +1,6 @@
 name: Validate private Android source
 # Hosted CI bridge: private source is extracted on an ephemeral runner; only validation artifacts are uploaded.
-# 3.2.1 validation run: latest source branch head.
+# 3.2.1 validation rerun: JUnit imports and final error-policy refinements.
 # SDK package ID follows the public release builder's verified Android 37 setup.
 on:
   push:
