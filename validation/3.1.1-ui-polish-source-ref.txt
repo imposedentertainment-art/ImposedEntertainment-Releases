@@ -1,5 +1,5 @@
 Private Android validation trigger for Imposed Entertainment 3.1.1.
 Private source repository: imposedentertainment-art/imposed-entertainment
 Private source ref: feature/3.1.1-ui-polish
-Private source commit: eb2e883259dcf650ab554f70271727e0be4c47e9
+Private source commit: 59c1d28d5c0eaddf784f93029c070ef049e0c331
 Validation only. No Android source is stored in this public repository.
