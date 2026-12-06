@@ -16,3 +16,4 @@ Latest private source head after report snapshot hardening: ae8da58c00063e66602f
 Latest private source head after social notifications: bbd30629f585bdb3542359ee57f3608e12c63ffb. Adds secured database triggers for notifications on likes, comments and follows, integrated with the existing notification centre.
 Latest private source head after block/mute controls: 12229bd14a095f7960d6bab07ba7f23903d11bdb. Adds account blocking and muting, with private SECURITY DEFINER checks enforcing feed visibility and interaction restrictions.
 Latest private source head after profile block/mute refresh fix: 8b92470597da6e0f958eb8d6b3c40aa9d556cae1. Profile timelines now refresh or clear immediately when an account is blocked, unblocked, muted or unmuted.
+Latest private source head after follower/following profile lists: ab615396d72127eaeaa434c308d3deb06cf422a3. Adds follower/following counts and profile lists; profile block/mute refresh behavior is included.
