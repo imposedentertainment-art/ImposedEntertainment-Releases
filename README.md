@@ -2,6 +2,12 @@
 
 Official public Android release channel for Imposed Entertainment.
 
+## Current production release
+
+**Imposed Entertainment 3.0.0** is the current production release. It introduces the liquid-glass studio UI and Imposed Community. User-tier accounts can discover profiles, like and comment; music playback remains unavailable.
+
+The signed Android APK is published as a GitHub Release asset. The in-app updater reads [latest.json](./latest.json).
+
 - **App source:** kept private in `imposedentertainment-art/imposed-entertainment`.
 - **Hosted build runner:** this public repository builds the private source, avoiding the exhausted Actions allowance on the private source repository.
 - **Production APKs:** published here as GitHub Release assets.
