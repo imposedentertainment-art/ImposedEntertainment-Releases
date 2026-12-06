@@ -2,14 +2,16 @@
 
 Official public Android release channel for Imposed Entertainment.
 
-<!-- Production build check for private source version 3.2.1. -->
-
 ## Current production release
 
-**Imposed Entertainment 3.2.0** (version code **43**) is the current production release.
+**Imposed Entertainment 3.2.1** (version code **44**) is the current production release.
 
-### 3.2.0 highlights
-- Social usernames now use the canonical username from Imposed ID instead of a generated local identifier.
+### 3.2.1 highlights
+- The Community feed is cleaner, with the oversized promotional panel and duplicate profile carousel removed; profile discovery remains in its own tab.
+- Error messages are now short and human-readable instead of exposing raw JSON, backend diagnostics, Java/Kotlin exception text or stack-like output.
+- Technical error details remain available in Android logs for debugging.
+- Profile editor errors now appear inside the editor, refreshes clear stale errors, and profile selection labels no longer expose file names.
+- Social usernames continue to use the canonical username from Imposed ID instead of a generated local identifier.
 - Owner and Staff accounts have Feed, Discover and Profile navigation in Imposed Community.
 - Owner and Staff can customise their personal biography, profile photo and banner.
 - Canonical usernames, account tiers and store-facing artist/group identities remain controlled by their authoritative systems.
@@ -25,7 +27,7 @@ The signed Android APK is published as a GitHub Release asset. The in-app update
 
 ## Installation
 
-[Download Imposed Entertainment 3.2.0 for Android](https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v3.2.0/ImposedEntertainment-3.2.0.apk)
+[Download Imposed Entertainment 3.2.1 for Android](https://github.com/imposedentertainment-art/ImposedEntertainment-Releases/releases/download/v3.2.1/ImposedEntertainment-3.2.1.apk)
 
 Install it on Android and approve the system installation prompt.
 
