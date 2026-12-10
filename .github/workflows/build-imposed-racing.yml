@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$SOURCE_TOKEN" ]]; then
-            echo "::error::IMPOSED_SOURCE_TOKEN is missing. Add a fine-grained token with Contents: Read-only access to imposed-racing-game."
+            echo "::error::RACING_SOURCE_TOKEN is missing. Add the dedicated fine-grained read-only source token as a repository Actions secret named RACING_SOURCE_TOKEN."
             exit 1
           fi
           mkdir -p source
