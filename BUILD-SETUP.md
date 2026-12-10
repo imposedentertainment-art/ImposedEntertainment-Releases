@@ -112,3 +112,13 @@ Run #37 passed the unit-test and release-assembly step, APK package/version/icon
 - Source version: `1.1.1` (version code `14`)
 
 This commit requests an immediate production build from the private source `main`. The hosted workflow must pass unit tests, release assembly, persistent signing-key validation, APK package/version/alignment/signature verification, asset upload, and post-publication checksum verification before updating `latest.json`.
+
+## Imposed Racing private-source build bridge
+
+Imposed Racing source remains private in `imposedentertainment-art/imposed-racing-game`. Its Android build runs from this public repository so it uses the public-repository GitHub Actions allowance rather than the exhausted allowance on the private game repository.
+
+The workflow is `.github/workflows/build-imposed-racing.yml`. It downloads the private game source to an ephemeral runner, validates the Godot project, runs a headless startup smoke test, exports a debug APK, and uploads the APK and diagnostics as workflow artifacts. It does not copy game source into this public repository or publish game source archives.
+
+The existing `IMPOSED_SOURCE_TOKEN` secret must be a fine-grained token with **Contents: Read-only** access to `imposedentertainment-art/imposed-racing-game` as well as any other private source repository it already needs. If its repository selection is restricted to Imposed Entertainment only, edit that token's repository access to include Imposed Racing. Do not paste the token into ChatGPT or commit it.
+
+Run manually from **Actions → Build Imposed Racing Android → Run workflow**, using source ref `main`. The resulting debug APK is available under the run's Artifacts section; it is not a production-signed release.
