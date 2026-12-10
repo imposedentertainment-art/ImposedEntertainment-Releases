@@ -30,28 +30,13 @@ jobs:
     steps:
       - name: Download private Imposed Racing source
         env:
-          SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
+          SOURCE_TOKEN: ${{ secrets.RACING_SOURCE_TOKEN }}
           SOURCE_REF: ${{ github.event.inputs.source_ref || 'main' }}
         shell: bash
         run: |
           set -euo pipefail
           if [[ -z "$SOURCE_TOKEN" ]]; then
             echo "::error::IMPOSED_SOURCE_TOKEN is missing. Add a fine-grained token with Contents: Read-only access to imposed-racing-game."
-            exit 1
-          fi
-          # Check private-repository access separately so a fine-grained token
-          # scoped only to the other Imposed app fails with an actionable message.
-          HTTP_CODE="$(curl --silent --show-error --output "$RUNNER_TEMP/racing-repo-check.json" --write-out '%{http_code}' \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $SOURCE_TOKEN" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/imposedentertainment-art/imposed-racing-game")"
-          if [[ "$HTTP_CODE" != "200" ]]; then
-            if [[ "$HTTP_CODE" == "404" ]]; then
-              echo "::error::The IMPOSED_SOURCE_TOKEN secret cannot see the private imposed-racing-game repository. Edit the fine-grained token and grant Contents: Read-only access to imposedentertainment-art/imposed-racing-game, then update this secret. A 404 is GitHub's normal response for a private repository the token cannot access."
-            else
-              echo "::error::Private racing repository access check returned HTTP $HTTP_CODE."
-            fi
             exit 1
           fi
           mkdir -p source
