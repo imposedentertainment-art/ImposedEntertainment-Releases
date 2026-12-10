@@ -119,6 +119,18 @@ Imposed Racing source remains private in `imposedentertainment-art/imposed-racin
 
 The workflow is `.github/workflows/build-imposed-racing.yml`. It downloads the private game source to an ephemeral runner, validates the Godot project, runs a headless startup smoke test, exports a debug APK, and uploads the APK and diagnostics as workflow artifacts. It does not copy game source into this public repository or publish game source archives.
 
-The existing `IMPOSED_SOURCE_TOKEN` secret must be a fine-grained token with **Contents: Read-only** access to `imposedentertainment-art/imposed-racing-game` as well as any other private source repository it already needs. If its repository selection is restricted to Imposed Entertainment only, edit that token's repository access to include Imposed Racing. Do not paste the token into ChatGPT or commit it.
+Imposed Racing uses its **own dedicated source token**, following the same per-app setup as `APEXPULSE_SOURCE_TOKEN` and `STORE_SOURCE_TOKEN`. Do not expand or reuse `IMPOSED_SOURCE_TOKEN`; that token remains restricted to the Imposed Entertainment source repository.
+
+Create a fine-grained personal access token with:
+- Resource owner: `imposedentertainment-art`
+- Repository access: only `imposed-racing-game`
+- Repository permissions: **Contents: Read-only**
+- No write, Actions, administration, or release permissions
+
+Save it in this public release repository as the Actions secret:
+
+`RACING_SOURCE_TOKEN`
+
+The workflow downloads the private source archive to an ephemeral runner, then removes it when the job ends. The source is not committed to this public repository or included in its artifacts. Do not paste the token into ChatGPT or commit it.
 
 Run manually from **Actions → Build Imposed Racing Android → Run workflow**, using source ref `main`. The resulting debug APK is available under the run's Artifacts section; it is not a production-signed release.
