@@ -83,8 +83,8 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.IMPOSED_SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" -keypass "$ANDROID_KEY_PASSWORD" >/dev/null
-          CERT_SHA256="$(keytool -exportcert -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" -keypass "$ANDROID_KEY_PASSWORD" | sha256sum | awk '{print toupper($1)}')"
+          keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          CERT_SHA256="$(keytool -exportcert -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | sha256sum | awk '{print toupper($1)}')"
           test -n "$CERT_SHA256"
           echo "ANDROID_EXPECTED_CERT_SHA256=$CERT_SHA256" >> "$GITHUB_ENV"
       - name: Fetch pinned Scala wallet and miner engines
