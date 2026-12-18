@@ -75,7 +75,6 @@ jobs:
           cp scalavault-library.gradle.kts scalavault/build.gradle.kts
           mkdir -p app/src/main/assets/miners/xla
           cp -R /tmp/MobileMiner/app/src/main/assets/xlarig app/src/main/assets/miners/xla/
-          cp -R /tmp/MobileMiner/app/src/main/assets/lib app/src/main/assets/miners/xla/
           chmod +x app/src/main/assets/miners/xla/xlarig/arm64-v8a/xlarig
           chmod +x app/src/main/assets/miners/xla/xlarig/armeabi-v7a/xlarig
           chmod +x app/src/main/assets/miners/xla/xlarig/x86_64/xlarig
