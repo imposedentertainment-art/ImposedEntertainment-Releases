@@ -120,10 +120,12 @@ jobs:
         working-directory: source
         run: |
           set -euo pipefail
+          external_prefix='${EXTERNAL_LIBS_DIR}/'
+          abi_token='${ANDROID_ABI}'
           for abi in arm64-v8a armeabi-v7a x86_64; do
             while IFS= read -r referenced; do
-              relative="${referenced#\${EXTERNAL_LIBS_DIR}/}"
-              relative="${relative//\${ANDROID_ABI}/$abi}"
+              relative="${referenced#"$external_prefix"}"
+              relative="${relative//"$abi_token"/$abi}"
               library="scalavault/external-libs/$relative"
               test -s "$library" || { echo "::error::Missing ScalaVault native library: $library"; exit 1; }
             done < <(grep -oE '\$\{EXTERNAL_LIBS_DIR\}/[^ )]+' scalavault/app/CMakeLists.txt | sort -u)
