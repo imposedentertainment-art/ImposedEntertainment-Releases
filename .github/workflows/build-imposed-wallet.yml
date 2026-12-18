@@ -134,7 +134,7 @@ jobs:
         with:
           gradle-version: "8.9"
           build-root-directory: source
-          arguments: --no-daemon --stacktrace --max-workers=2 :app:assembleRelease
+          arguments: --no-daemon --stacktrace --max-workers=2 :app:testReleaseUnitTest :app:assembleRelease
       - name: Verify APK exists and is signed
         working-directory: source
         run: |
