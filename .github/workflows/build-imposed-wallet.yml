@@ -120,11 +120,18 @@ jobs:
         working-directory: source
         run: |
           set -euo pipefail
-          test -f scalavault/external-libs/scala/lib/arm64-v8a/libwallet_api.a
-          test -f scalavault/external-libs/scala/lib/arm64-v8a/libwallet.a
-          test -f scalavault/external-libs/boost/lib/arm64-v8a/libboost_system.a
-          test -f scalavault/external-libs/scala/lib/armeabi-v7a/libwallet_api.a
-          test -f scalavault/external-libs/scala/lib/x86_64/libwallet_api.a
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            while IFS= read -r referenced; do
+              relative="${referenced#\${EXTERNAL_LIBS_DIR}/}"
+              relative="${relative//\${ANDROID_ABI}/$abi}"
+              library="scalavault/external-libs/$relative"
+              test -s "$library" || { echo "::error::Missing ScalaVault native library: $library"; exit 1; }
+            done < <(grep -oE '\$\{EXTERNAL_LIBS_DIR\}/[^ )]+' scalavault/app/CMakeLists.txt | sort -u)
+          done
+          for binary in app/src/main/assets/miners/xla/xlarig/arm64-v8a/xlarig app/src/main/assets/miners/xla/xlarig/armeabi-v7a/xlarig app/src/main/assets/miners/xla/xlarig/x86_64/xlarig; do
+            test -s "$binary"
+            file "$binary" | grep -q ELF || { echo "::error::Invalid XLArig binary: $binary"; exit 1; }
+          done
       - name: Build signed production Android APK
         uses: gradle/gradle-build-action@v3
         env:
