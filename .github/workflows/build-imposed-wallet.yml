@@ -1,0 +1,115 @@
+name: Build Imposed Wallet APK
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: imposed-wallet-public-runner-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Prepare runner
+        uses: actions/checkout@v4
+      - name: Validate private-source access
+        env:
+          SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_TOKEN" || { echo "::error::IMPOSED_SOURCE_TOKEN is missing."; exit 1; }
+          curl --fail --silent --show-error --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $SOURCE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/imposedentertainment-art/imposed-wallet" \
+            | jq -e '.private == true' >/dev/null
+      - name: Download private wallet source
+        env:
+          SOURCE_TOKEN: ${{ secrets.IMPOSED_SOURCE_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p source
+          curl --fail --silent --show-error --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $SOURCE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/imposedentertainment-art/imposed-wallet/tarball/main" \
+            | tar -xz --strip-components=1 -C source
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android native build tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;25.1.8937393" "cmake;3.22.1"
+      - name: Fetch pinned Scala wallet and miner engines
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir /tmp/ScalaVault /tmp/MobileMiner
+          git -C /tmp/ScalaVault init
+          git -C /tmp/ScalaVault remote add origin https://github.com/scala-network/ScalaVault.git
+          git -C /tmp/ScalaVault fetch --depth=1 origin a0c045848071fe1c3570b47316360ed5cbf05ec3
+          git -C /tmp/ScalaVault checkout FETCH_HEAD
+          git -C /tmp/MobileMiner init
+          git -C /tmp/MobileMiner remote add origin https://github.com/scala-network/MobileMiner.git
+          git -C /tmp/MobileMiner fetch --depth=1 origin 719cba59e466a62200960e41d99564111c09f201
+          git -C /tmp/MobileMiner checkout FETCH_HEAD
+          mkdir -p scalavault
+          cp -a /tmp/ScalaVault/. scalavault/
+          rm -f scalavault/build.gradle
+          cp scalavault-library.gradle.kts scalavault/build.gradle.kts
+          mkdir -p app/src/main/assets/miners/xla
+          cp -R /tmp/MobileMiner/app/src/main/assets/xlarig app/src/main/assets/miners/xla/
+          cp -R /tmp/MobileMiner/app/src/main/assets/lib app/src/main/assets/miners/xla/
+          chmod +x app/src/main/assets/miners/xla/xlarig/arm64-v8a/xlarig
+          chmod +x app/src/main/assets/miners/xla/xlarig/armeabi-v7a/xlarig
+          chmod +x app/src/main/assets/miners/xla/xlarig/x86_64/xlarig
+          test -f app/src/main/assets/miners/xla/xlarig/config.json
+          test -f app/src/main/assets/miners/xla/xlarig/arm64-v8a/xlarig
+          test -f app/src/main/assets/miners/xla/xlarig/x86_64/xlarig
+      - name: Validate Scala native wallet libraries
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test -f scalavault/external-libs/scala/lib/arm64-v8a/libwallet_api.a
+          test -f scalavault/external-libs/scala/lib/arm64-v8a/libwallet.a
+          test -f scalavault/external-libs/boost/lib/arm64-v8a/libboost_system.a
+          test -f scalavault/external-libs/scala/lib/armeabi-v7a/libwallet_api.a
+          test -f scalavault/external-libs/scala/lib/x86_64/libwallet_api.a
+      - name: Build installable Android APK
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: "8.9"
+          build-root-directory: source
+          arguments: --no-daemon --stacktrace --max-workers=2 :app:assembleDebug
+      - name: Verify APK exists and is signed
+        working-directory: source
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.imposed.wallet'"
+          sha256sum "$APK"
+      - name: Upload one installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Imposed-Wallet-Android
+          path: source/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
